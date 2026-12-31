@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 302" width="100%" role="img" aria-label="Live Virtax KVM Hardware Benchmarks">
+  <defs>
+    <style>
+      .surface { fill: #FFFFFF; stroke: #E5E7EB; stroke-width: 1; }
+      .track { fill: #F4F4F5; }
+      .sans { font-family: "Space Grotesk", "Lexend", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .bar { transform-box: fill-box; transform-origin: left center; animation: grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .b1 { animation-delay: 0.05s; }
+      .b2 { animation-delay: 0.18s; }
+      .b3 { animation-delay: 0.31s; }
+      .b4 { animation-delay: 0.44s; }
+      @keyframes grow {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="301" rx="16" class="surface"/>
+
+  <!-- Header -->
+  <text x="32" y="34" class="mono" font-size="11" font-weight="600" fill="#71717A">LIVE HARDWARE BENCHMARKS — VIRTAX /dev/kvm (p50 LATENCY, LOWER IS BETTER)</text>
+  <text x="928" y="34" text-anchor="end" class="mono" font-size="11" fill="#A1A1AA">worker-0 · 2 vCPU · 512 MiB · rift-prod</text>
+  <line x1="32" y1="48" x2="928" y2="48" stroke="#F4F4F5"/>
+
+  <!-- Vertical Gridlines (0 to 250ms across 480px width from x=280 to x=760 -> 1.92 px/ms) -->
+  <line x1="280" y1="64" x2="280" y2="232" stroke="#E4E4E7"/>
+  <line x1="472" y1="64" x2="472" y2="232" stroke="#F4F4F5" stroke-dasharray="3 4"/>
+  <line x1="664" y1="64" x2="664" y2="232" stroke="#F4F4F5" stroke-dasharray="3 4"/>
+  <line x1="760" y1="64" x2="760" y2="232" stroke="#F4F4F5" stroke-dasharray="3 4"/>
+
+  <!-- Row 1: Wake (82.75 ms -> 158.9px) -->
+  <text x="32" y="92" class="sans" font-size="13.5" font-weight="600" fill="#09090B">Wake</text>
+  <text x="78" y="92" class="mono" font-size="11" fill="#71717A">machine.wake</text>
+  <rect x="280" y="76" width="480" height="22" rx="5" class="track"/>
+  <rect x="280" y="76" width="158.9" height="22" rx="5" fill="#2563EB" class="bar b1"/>
+  <text x="778" y="92" class="mono" font-size="12.5" font-weight="700" fill="#09090B">82.75 ms <tspan fill="#71717A" font-weight="400">p50</tspan></text>
+
+  <!-- Row 2: Point Capture (155.45 ms -> 298.5px) -->
+  <text x="32" y="134" class="sans" font-size="13.5" font-weight="600" fill="#18181B">Point Capture</text>
+  <text x="132" y="134" class="mono" font-size="11" fill="#71717A">machine.capture</text>
+  <rect x="280" y="118" width="480" height="22" rx="5" class="track"/>
+  <rect x="280" y="118" width="298.5" height="22" rx="5" fill="#18181B" class="bar b2"/>
+  <text x="778" y="134" class="mono" font-size="12.5" font-weight="700" fill="#18181B">155.45 ms <tspan fill="#71717A" font-weight="400">p50</tspan></text>
+
+  <!-- Row 3: CoW Fork + egress=False (176.03 ms -> 338.0px) -->
+  <text x="32" y="176" class="sans" font-size="13.5" font-weight="600" fill="#18181B">CoW Fork</text>
+  <text x="108" y="176" class="mono" font-size="11" fill="#71717A">+ egress=False net</text>
+  <rect x="280" y="160" width="480" height="22" rx="5" class="track"/>
+  <rect x="280" y="160" width="338.0" height="22" rx="5" fill="#52525B" class="bar b3"/>
+  <text x="778" y="176" class="mono" font-size="12.5" font-weight="700" fill="#18181B">176.03 ms <tspan fill="#71717A" font-weight="400">p50</tspan></text>
+
+  <!-- Row 4: Hibernate (218.43 ms -> 419.4px) -->
+  <text x="32" y="218" class="sans" font-size="13.5" font-weight="600" fill="#18181B">Hibernate</text>
+  <text x="108" y="218" class="mono" font-size="11" fill="#71717A">machine.hibernate</text>
+  <rect x="280" y="202" width="480" height="22" rx="5" class="track"/>
+  <rect x="280" y="202" width="419.4" height="22" rx="5" fill="#A1A1AA" class="bar b4"/>
+  <text x="778" y="218" class="mono" font-size="12.5" font-weight="700" fill="#18181B">218.43 ms <tspan fill="#71717A" font-weight="400">p50</tspan></text>
+
+  <!-- X-Axis Labels -->
+  <text x="280" y="248" class="mono" font-size="10" fill="#A1A1AA">0 ms</text>
+  <text x="472" y="248" text-anchor="middle" class="mono" font-size="10" fill="#A1A1AA">100 ms</text>
+  <text x="664" y="248" text-anchor="middle" class="mono" font-size="10" fill="#A1A1AA">200 ms</text>
+  <text x="760" y="248" text-anchor="middle" class="mono" font-size="10" fill="#A1A1AA">250 ms</text>
+
+  <!-- Footer Strip -->
+  <line x1="32" y1="264" x2="928" y2="264" stroke="#F4F4F5"/>
+  <text x="32" y="284" class="mono" font-size="10.5" fill="#71717A">End-to-End Demo (`scripts/demo_traffic.sh`): 5 reqs · 1 exploit shunt · 15,607.1 ms active · 853.7 ms hibernated · $0.000085 saved</text>
+</svg>

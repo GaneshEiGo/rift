@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 336" width="100%" role="img" aria-label="Rift Async L7 Control Plane Architecture">
+  <defs>
+    <style>
+      .surface { fill: #FFFFFF; stroke: #E5E7EB; stroke-width: 1; }
+      .node { fill: #FAFAFA; stroke: #E4E4E7; stroke-width: 1; }
+      .core { fill: #FFFFFF; stroke: #18181B; stroke-width: 1.4; }
+      .sans { font-family: "Space Grotesk", "Lexend", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .wire { stroke: #E4E4E7; stroke-width: 1.5; fill: none; }
+      .flow-blue {
+        stroke: #2563EB;
+        stroke-width: 2;
+        fill: none;
+        stroke-dasharray: 6 12;
+        animation: stream 1.4s linear infinite;
+      }
+      .flow-ink {
+        stroke: #18181B;
+        stroke-width: 1.6;
+        fill: none;
+        stroke-dasharray: 5 11;
+        animation: stream 2.0s linear infinite;
+      }
+      @keyframes stream {
+        to { stroke-dashoffset: -36; }
+      }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="959" height="335" rx="16" class="surface"/>
+
+  <!-- Top Bar -->
+  <text x="32" y="34" class="mono" font-size="11" font-weight="600" fill="#71717A">SYSTEM TOPOLOGY — ASYNC L7 REVERSE PROXY &amp; VIRTAX CONTROL PLANE</text>
+  <text x="928" y="34" text-anchor="end" class="mono" font-size="11" fill="#A1A1AA">virtax&gt;=0.1.29 · Python asyncio</text>
+  <line x1="32" y1="48" x2="928" y2="48" stroke="#F4F4F5" stroke-width="1"/>
+
+  <!-- Left: Client -->
+  <rect x="32" y="138" width="146" height="78" rx="12" class="node"/>
+  <text x="105" y="170" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#09090B">Client / Traffic</text>
+  <text x="105" y="191" text-anchor="middle" class="mono" font-size="11" fill="#71717A">HTTP :8080</text>
+
+  <!-- Wire: Client -> Gateway -->
+  <line x1="178" y1="177" x2="246" y2="177" class="wire"/>
+  <line x1="178" y1="177" x2="246" y2="177" class="flow-blue"/>
+
+  <!-- Center: Rift Gateway -->
+  <rect x="246" y="84" width="324" height="186" rx="14" class="core"/>
+  <text x="268" y="114" class="sans" font-size="15" font-weight="700" letter-spacing="-0.3" fill="#09090B">RIFT GATEWAY</text>
+  <text x="394" y="114" class="mono" font-size="10.5" font-weight="600" fill="#2563EB">aiohttp · SQLite WAL</text>
+  <line x1="268" y1="126" x2="548" y2="126" stroke="#F4F4F5"/>
+
+  <text x="268" y="152" class="mono" font-size="11.5" fill="#18181B">01  Single-Flight Wake Barrier</text>
+  <text x="268" y="176" class="mono" font-size="11.5" fill="#18181B">02  60s Bounded HTTP Ring Buffer</text>
+  <text x="268" y="200" class="mono" font-size="11.5" fill="#18181B">03  Rolling CoW Point Scheduler</text>
+  <text x="268" y="224" class="mono" font-size="11.5" fill="#18181B">04  Deterministic Exploit Detector</text>
+  <text x="268" y="250" class="mono" font-size="10.5" fill="#71717A">/rift (SVG Console) · /rift/metrics</text>
+
+  <!-- Animated Branches -->
+  <!-- Top: Normal / Wake -->
+  <path d="M 570 130 C 618 130, 618 100, 668 100" class="wire"/>
+  <path d="M 570 130 C 618 130, 618 100, 668 100" class="flow-blue"/>
+  <text x="618" y="94" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#2563EB">wake</text>
+
+  <!-- Middle: 500 Crash -->
+  <line x1="570" y1="177" x2="668" y2="177" class="wire"/>
+  <line x1="570" y1="177" x2="668" y2="177" class="flow-ink"/>
+  <text x="618" y="168" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#52525B">500 heal</text>
+
+  <!-- Bottom: Exploit Shunt -->
+  <path d="M 570 224 C 618 224, 618 254, 668 254" class="wire"/>
+  <path d="M 570 224 C 618 224, 618 254, 668 254" class="flow-ink"/>
+  <text x="618" y="270" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#52525B">shunt</text>
+
+  <!-- Right 1: Production VM -->
+  <rect x="668" y="66" width="260" height="68" rx="12" class="node"/>
+  <text x="686" y="93" class="sans" font-size="13.5" font-weight="600" fill="#09090B">Production MicroVM</text>
+  <text x="686" y="114" class="mono" font-size="11" fill="#71717A">Machine · hibernate/wake · 0 MB idle</text>
+
+  <!-- Right 2: 3x Heal Forks -->
+  <rect x="668" y="143" width="260" height="68" rx="12" class="node"/>
+  <text x="686" y="170" class="sans" font-size="13.5" font-weight="600" fill="#09090B">3× Parallel Heal Forks</text>
+  <text x="686" y="191" class="mono" font-size="11" fill="#71717A">Point + Disk CoW · egress=False</text>
+
+  <!-- Right 3: Quarantine Clone -->
+  <rect x="668" y="220" width="260" height="68" rx="12" class="node"/>
+  <text x="686" y="247" class="sans" font-size="13.5" font-weight="600" fill="#09090B">Quarantine Forensic Clone</text>
+  <text x="686" y="268" class="mono" font-size="11" fill="#71717A">Network(egress=False) → hibernate()</text>
+
+  <!-- Footer -->
+  <text x="32" y="314" class="mono" font-size="10.5" fill="#A1A1AA">Invariants: 20 concurrent reqs → 1 wake() · AsyncExitStack zero-leak teardown · Mandatory egress=False per fork</text>
+</svg>
