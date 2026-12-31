@@ -92,3 +92,22 @@ Tests verify:
 ## What Was Built During the Hackathon
 
 Everything in this repository (`rift/`, `demo_app/`, `scripts/`, `tests/`, `config.yaml`, `pyproject.toml`) was designed, engineered, and tested from scratch during the Virtax Holiday Hackathon (December 31, 2026 – January 2, 2027).
+## Live Hardware Benchmarks (Virtax `/dev/kvm`)
+
+Measured on a live single-node Virtax cluster (`worker-0`, `512 MiB` RAM, `2 vCPU`, private eBPF network `rift-prod`) via `scripts/benchmark.py`:
+
+| Operation | p50 (ms) | p95 (ms) | Max (ms) |
+| :--- | ---: | ---: | ---: |
+| Hibernate (`machine.hibernate`) | 218.43 | 544.22 | 714.36 |
+| Wake (`machine.wake`) | 82.75 | 305.80 | 464.96 |
+| Point Capture (`machine.capture`) | 155.45 | 307.81 | 359.99 |
+| CoW Fork + `egress=False` Net | 176.03 | 264.44 | 298.24 |
+
+### End-to-End Demo Verification (`scripts/demo_traffic.sh`)
+
+- **Total Requests / Exploit Shunts:** `5 / 1`
+- **Active Time / Hibernated Time:** `15,607.1 ms` / `853.7 ms`
+- **Wake Latency (p50 / p95):** `258.6 ms` / `258.6 ms`
+- **Point Capture (p50):** `504.1 ms`
+- **CoW Fork (p50):** `397.1 ms`
+- **Estimated Cost Saved:** `$0.000085`
