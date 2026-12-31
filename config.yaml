@@ -1,0 +1,46 @@
+# Rift Gateway Configuration
+# Environment variables (VIRTAX_API, VIRTAX_API_KEY, RIFT_MOCK, RIFT_MACHINE_ID)
+# override values in this file.
+
+virtax:
+  api: ""                    # Set via VIRTAX_API env var (e.g. https://api.example.com or cluster name)
+  machine_id: "mch_prod_01"  # Production Virtax machine ID
+  net_name: "main"           # Primary net device name on the machine
+  mock: false                # Set true (or RIFT_MOCK=1) to run local simulator without a cluster
+
+proxy:
+  listen_host: "0.0.0.0"
+  listen_port: 8080
+  backend_host: "127.0.0.1"  # Fallback if machine IP is not discovered dynamically
+  backend_port: 9000
+  idle_timeout_sec: 10.0
+  max_wake_wait_sec: 5.0
+  max_body_bytes: 1048576    # 1 MiB bounded request body cap
+  upstream_timeout_sec: 15.0
+  crash_header: "X-Rift-Crash"
+
+recorder:
+  window_sec: 60.0
+  max_requests: 200
+
+healer:
+  point_interval_sec: 15.0
+  max_points: 3
+  universes: 3
+  branch_timeout_sec: 8.0
+  patches_dir: "demo_app/patches"
+  app_patch_path: "/app/patch.py"
+  reload_path: "/reload"
+
+quarantine:
+  enabled: true
+  trap_idle_sec: 15.0
+  egress_policy: false       # Security invariant: MUST remain false
+
+metering:
+  db_path: "rift_metering.db"
+  batch_size: 100
+  flush_interval_ms: 250
+  vm_ram_mb: 512
+  vm_vcpus: 2
+  cost_per_active_sec_usd: 0.0001

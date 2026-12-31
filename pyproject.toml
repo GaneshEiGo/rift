@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rift-virtax"
+version = "1.0.0"
+description = "Stateful Scale-to-Zero, Time-Travel Healing, and Silent Quarantine Gateway for Virtax"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "Team Reqox (GaneshEiGo)"}
+]
+dependencies = [
+    "virtax>=0.1.29",
+    "aiohttp>=3.10.0",
+    "aiosqlite>=0.20.0",
+    "click>=8.1.7",
+    "rich>=13.7.0",
+    "pyyaml>=6.0.1",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+rift = "rift.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rift*"]
+
+[tool.setuptools.package-data]
+rift = ["dashboard.html"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
