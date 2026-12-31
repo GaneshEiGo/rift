@@ -195,7 +195,6 @@ class VirtaxSDKDriver(BaseVirtaxDriver):
             lambda: self._client.machine.hibernate(
                 machine_id,
                 wait=True,
-                timeout=timedelta(seconds=timeout_sec),
             ),
         )
         self._extract_placed(res)
@@ -208,7 +207,6 @@ class VirtaxSDKDriver(BaseVirtaxDriver):
             lambda: self._client.machine.wake(
                 machine_id,
                 wait=True,
-                timeout=timedelta(seconds=timeout_sec),
             ),
         )
         self._extract_placed(res)
@@ -222,7 +220,6 @@ class VirtaxSDKDriver(BaseVirtaxDriver):
                 machine_id,
                 name=name,
                 wait=True,
-                timeout=timedelta(seconds=timeout_sec),
             ),
         )
         return str(point.id), (time.monotonic() - t0) * 1000.0
@@ -255,7 +252,6 @@ class VirtaxSDKDriver(BaseVirtaxDriver):
                 "image.point",
                 lambda: self._client.image.point(
                     point_id,
-                    timeout=timedelta(seconds=timeout_sec),
                 ),
             )
             arrival = await self._retry(
@@ -271,7 +267,6 @@ class VirtaxSDKDriver(BaseVirtaxDriver):
                     ],
                     name=name,
                     wait=True,
-                    timeout=timedelta(seconds=timeout_sec),
                 ),
             )
             placed = self._extract_placed(arrival)
@@ -312,7 +307,6 @@ class VirtaxSDKDriver(BaseVirtaxDriver):
             cmd = await self._client.inside.exec(
                 machine_id,
                 command,
-                timeout=timedelta(seconds=timeout_sec),
             )
             async with cmd:
                 async for item in cmd:
