@@ -1,49 +1,30 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rift — Stateful Scale-to-Zero, Time-Travel Heal & Exploit Quarantine for Virtax</title>
-  <meta name="description" content="MicroVMs that sleep at 0 MB, wake in 82 ms, and heal themselves. Solo entry by Team Reqox for the Virtax Holiday Hackathon." />
+  <title>Rift — Stateful Scale-to-Zero & Self-Healing Gateway for Virtax</title>
+  <meta name="description" content="MicroVMs that sleep at 0 MB, wake in 82 ms, and heal themselves. Built on Virtax for the Virtax Holiday Hackathon by Team Reqox." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FAFAFA;
-      --surface: #FFFFFF;
-      --surface-2: #F4F4F5;
-      --line: #E4E4E7;
-      --line-strong: #18181B;
-      --ink: #09090B;
-      --ink-2: #52525B;
-      --muted: #A1A1AA;
+      --bg: #FFFFFF;
+      --surface: #FAFAFA;
+      --line: #E5E5E5;
+      --line-strong: #D4D4D4;
+      --ink: #0A0A0A;
+      --ink-secondary: #666666;
+      --ink-muted: #8C8C8C;
       --accent: #0052FF;
-      --accent-hover: #0042CC;
-      --pass: #059669;
       --danger: #DC2626;
-      --glass-bg: rgba(255, 255, 255, 0.78);
-      --glass-spec: rgba(255, 255, 255, 0.92);
-      --display: "Space Grotesk", ui-sans-serif, -apple-system, sans-serif;
-      --body: "Lexend", ui-sans-serif, -apple-system, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Lexend", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-w: 980px;
+      --rhythm: clamp(72px, 10vw, 112px);
       --ease: cubic-bezier(0.2, 0, 0, 1);
-      --max-w: 1180px;
-    }
-
-    [data-theme="ink"] {
-      --bg: #050507;
-      --surface: #0C0D12;
-      --surface-2: #12141C;
-      --line: #1E2028;
-      --line-strong: #E4E4E7;
-      --ink: #F8FAFC;
-      --ink-2: #94A3B8;
-      --muted: #64748B;
-      --accent: #2563EB;
-      --accent-hover: #3B82F6;
-      --glass-bg: rgba(12, 13, 18, 0.78);
-      --glass-spec: rgba(255, 255, 255, 0.08);
+      --radius: 6px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -54,47 +35,45 @@
       background: var(--bg);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
       margin: 0;
-      font-family: var(--body);
-      font-size: 14.5px;
+      font-family: var(--sans);
+      font-size: 15px;
       line-height: 1.55;
       background: var(--bg);
       color: var(--ink);
       overflow-x: clip;
-      transition: background-color 220ms var(--ease), color 220ms var(--ease);
     }
 
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
 
-    /* ================================================================
-       ARCHITECTURAL GLASS (Sticky Dock, Cmd+K Palette & Drawer ONLY)
-       ================================================================ */
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--line);
-      box-shadow: inset 0 1px 0 var(--glass-spec);
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
     }
 
     /* ================================================================
-       SYSTEM 2: STICKY GLASS NAVBAR (56px)
+       SECTION 1: MINIMAL TOP BAR (56px, opaque, zero backdrop-filter)
        ================================================================ */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 20;
       height: 56px;
-      border-top: 0;
-      border-left: 0;
-      border-right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
     }
 
     .topbar-inner {
@@ -102,94 +81,65 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
     }
 
     .brand {
       display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.5);
-      animation: pulse-ring 2.4s infinite;
-      flex-shrink: 0;
-    }
-
-    @keyframes pulse-ring {
-      0%   { box-shadow: 0 0 0 0 rgba(0, 82, 255, 0.45); }
-      70%  { box-shadow: 0 0 0 7px rgba(0, 82, 255, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(0, 82, 255, 0); }
-    }
-
-    .tag-chip {
-      padding: 2px 6px;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 500;
-      color: var(--ink-2);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 13px;
-      color: var(--ink-2);
-    }
-
-    .nav-links a { transition: color 140ms var(--ease); }
-    .nav-links a:hover { color: var(--ink); }
-
-    .dock-controls {
-      display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
     }
 
-    .dock-btn {
-      height: 29px;
-      padding: 0 9px;
+    .brand-sep {
       font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .nav a {
+      transition: color 140ms var(--ease);
+    }
+
+    .nav a:hover { color: var(--ink); }
+
+    .sparks-toggle {
+      padding: 4px 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
       background: transparent;
       border: 1px solid var(--line);
-      border-radius: 5px;
-      white-space: nowrap;
+      border-radius: 4px;
       transition: color 140ms var(--ease), border-color 140ms var(--ease);
     }
 
-    .dock-btn:hover { color: var(--ink); border-color: var(--line-strong); }
-    .dock-btn.on { color: var(--ink); border-color: var(--accent); }
+    .sparks-toggle:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
 
     /* ================================================================
-       SYSTEM 1: HERO CANVAS + MAGNETIC CTA + TELEMETRY TICKER
+       SECTION 2: AIRY HERO + BACKGROUND MICRO-SPARKS CANVAS
        ================================================================ */
     .hero {
       position: relative;
-      min-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--line);
+      padding: clamp(76px, 11vw, 124px) 0 0;
       overflow: hidden;
     }
 
-    #heroCanvas {
+    #spark-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -198,37 +148,410 @@
       pointer-events: none;
     }
 
-    .cursor-hud {
-      position: absolute;
-      top: 18px;
-      right: 24px;
-      z-index: 2;
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 20px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--ink-secondary);
+    }
+
+    .hero h1 {
+      margin: 0 0 20px;
+      max-width: 820px;
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 600;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      margin: 0 0 36px;
+      max-width: 600px;
+      font-size: 16px;
+      line-height: 1.6;
+      font-weight: 400;
+      color: var(--ink-secondary);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 64px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      transition: transform 140ms var(--ease), background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover { background: #0044D4; }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 13px;
+      font-size: 13px;
+      border-radius: 5px;
+    }
+
+    .btn-mono {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-mono:hover { background: #242424; }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 1-Row 4-Metric Hairline Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric-cell {
+      padding: 20px 18px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-cell + .metric-cell {
+      padding-left: 18px;
+      border-left: 1px solid var(--line);
+    }
+
+    .metric-val {
       font-family: var(--mono);
       font-variant-numeric: tabular-nums;
-      font-size: 11px;
-      color: var(--muted);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* ================================================================
+       SECTION 3: ONE UNIFIED INTERACTIVE ARCHITECTURAL SIMULATOR
+       ================================================================ */
+    .section {
+      padding-top: var(--rhythm);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .section-meta {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .sim-frame {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    /* Swiss / hardware corner registration crosshairs (+) */
+    .crosshair {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .crosshair::before, .crosshair::after {
+      content: "";
+      position: absolute;
+      background: var(--ink-muted);
+    }
+    .crosshair::before { top: 4px; left: 0; width: 9px; height: 1px; }
+    .crosshair::after  { left: 4px; top: 0; width: 1px; height: 9px; }
+    .ch-tl { top: -5px; left: -5px; }
+    .ch-tr { top: -5px; right: -5px; }
+    .ch-bl { bottom: -5px; left: -5px; }
+    .ch-br { bottom: -5px; right: -5px; }
+
+    /* Sliding Segmented Tab Bar */
+    .tablist {
+      position: relative;
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      flex: 1 0 auto;
+      height: 48px;
+      padding: 0 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: 0;
+      white-space: nowrap;
+      transition: color 160ms var(--ease);
+    }
+
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn[aria-selected="true"] { color: var(--ink); }
+
+    .tab-indicator {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      transition: transform 220ms var(--ease), width 220ms var(--ease);
       pointer-events: none;
     }
 
-    .hero-main {
+    /* Unified Hybrid SVG + Canvas Stage */
+    .sim-stage-wrap {
       position: relative;
-      z-index: 2;
-      padding: clamp(68px, 10vh, 112px) 0 48px;
+      width: 100%;
+      aspect-ratio: 900 / 260;
+      min-height: 180px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
     }
 
-    .eyebrow-pill {
+    #sim-svg, #sim-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #sim-canvas { pointer-events: none; }
+
+    /* SVG Architectural Typography & Hairlines */
+    .svg-box {
+      fill: #FFFFFF;
+      stroke: #D4D4D4;
+      stroke-width: 1;
+      transition: stroke 180ms var(--ease), stroke-width 180ms var(--ease), opacity 180ms var(--ease);
+    }
+    .svg-box.active { stroke: #0052FF; stroke-width: 1.5; }
+    .svg-box.fault  { stroke: #0A0A0A; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .svg-box.dim    { opacity: 0.38; }
+
+    .svg-edge {
+      fill: none;
+      stroke: #E5E5E5;
+      stroke-width: 1;
+    }
+    .svg-edge.dashed { stroke-dasharray: 3 3; }
+
+    .svg-title {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      fill: #0A0A0A;
+    }
+    .svg-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      fill: #666666;
+    }
+    .svg-dim { opacity: 0.42; }
+
+    /* Per-Tab Controls + CoW RAM Bar + Forensic Log */
+    .sim-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sim-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sim-hint {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* 32-Cell Horizontal CoW RAM Bar */
+    .ram-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ram-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .ram-grid {
+      display: grid;
+      grid-template-columns: repeat(32, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .ram-cell {
+      height: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      transition: background-color 120ms var(--ease), border-color 120ms var(--ease);
+    }
+
+    .ram-cell.filled {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .ram-cell.pulse {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Forensic Quarantine Records (Tab 3) */
+    .forensic-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+    }
+
+    .forensic-list:empty { display: none; }
+
+    .forensic-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .forensic-meta {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 10px;
-      margin-bottom: 24px;
+      gap: 10px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .forensic-action {
+      height: 28px;
+      padding: 0 10px;
       font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      color: var(--ink-2);
-      background: var(--surface);
+      font-size: 11.5px;
+      background: var(--bg);
+      color: var(--ink);
       border: 1px solid var(--line);
       border-radius: 4px;
+      transition: border-color 140ms var(--ease);
+    }
+    .forensic-action:hover { border-color: var(--ink); }
+
+    /* Quiet 1-Line Telemetry Footer */
+    .sim-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 24px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .telemetry-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
     }
 
     .dot {
@@ -238,741 +561,159 @@
       flex-shrink: 0;
       background: var(--ink);
     }
-    .dot-blue   { background: var(--accent); }
-    .dot-pass   { background: var(--pass); }
-    .dot-danger { background: var(--danger); }
+    .dot-blue { background: var(--accent); }
+    .dot-red  { background: var(--danger); }
 
-    .hero h1 {
-      margin: 0 0 22px;
-      max-width: 920px;
-      font-family: var(--display);
-      font-size: clamp(42px, 6vw, 76px);
-      font-weight: 700;
-      line-height: 1.03;
-      letter-spacing: -0.035em;
-      color: var(--ink);
-    }
-
-    .hero-sub {
-      margin: 0 0 36px;
-      max-width: 680px;
-      font-size: clamp(15px, 1.5vw, 17px);
-      line-height: 1.62;
-      color: var(--ink-2);
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 44px;
-      padding: 0 18px;
-      font-size: 13.5px;
-      font-weight: 500;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      transition: transform 160ms var(--ease), background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-line {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--line);
-    }
-    .btn-line:hover { border-color: var(--line-strong); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--ink-2);
-      padding: 0 12px;
-    }
-    .btn-ghost:hover { color: var(--ink); }
-
-    .btn-xs {
-      height: 30px;
-      padding: 0 11px;
-      font-family: var(--mono);
+    .sim-disclaimer {
+      color: var(--ink-muted);
       font-size: 11.5px;
-      border-radius: 5px;
     }
 
-    .ticker-strip {
-      position: relative;
-      z-index: 2;
-      background: var(--surface);
+    [hidden] { display: none !important; }
+
+    /* ================================================================
+       SECTION 4: LIVE /dev/kvm BENCHMARKS + QUICK START + FOOTER
+       ================================================================ */
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
       border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
     }
 
-    .ticker-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+    .bench-table th {
+      padding: 12px 0;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--line);
     }
 
-    .ticker-cell {
-      padding: 16px 14px;
-      border-right: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .ticker-cell:first-child { padding-left: 0; }
-    .ticker-cell:last-child  { border-right: 0; }
-
-    .ticker-val {
+    .bench-table th.num,
+    .bench-table td.num {
+      text-align: right;
       font-family: var(--mono);
       font-variant-numeric: tabular-nums;
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .ticker-val.accent { color: var(--accent); }
-
-    .ticker-lbl {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+      white-space: nowrap;
     }
 
-    /* ================================================================
-       SHARED SECTION CHROME
-       ================================================================ */
-    .section {
-      padding: clamp(72px, 8vw, 108px) 0;
+    .bench-table td {
+      padding: 16px 0;
+      font-size: 13.5px;
       border-bottom: 1px solid var(--line);
+      vertical-align: middle;
     }
 
-    .sec-head {
+    .bench-table tr:last-child td { border-bottom: 0; }
+
+    .bench-prim {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      padding-right: 16px;
+    }
+
+    .bench-prim span {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .bench-bar-cell {
+      width: 34%;
+      padding: 16px 24px 16px 8px;
+    }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 3px;
+      background: var(--line);
+    }
+
+    .bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 3px;
+      background: var(--ink);
+    }
+
+    .bar-fill.wake { background: var(--accent); }
+
+    .bar-max-tick {
+      position: absolute;
+      top: -2px;
+      width: 1px;
+      height: 7px;
+      background: var(--ink-muted);
+    }
+
+    .num-strong {
+      font-weight: 500;
+      color: var(--ink);
+      padding-left: 14px;
+    }
+
+    .num-muted {
+      color: var(--ink-secondary);
+      padding-left: 16px;
+    }
+
+    .bench-ledger {
+      margin: 14px 0 0;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Quick Start Strip */
+    .quickstart {
+      margin-top: 56px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 28px;
-    }
-
-    .sec-kicker {
-      margin: 0 0 6px;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .sec-title {
-      margin: 0;
-      font-family: var(--display);
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-    }
-
-    .card {
+      padding: 14px 16px 14px 20px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: var(--radius);
     }
 
-    /* ================================================================
-       SYSTEM 3: FLAGSHIP HYPERVISOR DECK
-       ================================================================ */
-    .deck-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .deck-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .deck-grid {
-      display: grid;
-      grid-template-columns: 1.28fr 0.92fr;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .iso-panel {
-      position: relative;
-      border-right: 1px solid var(--line);
-      min-height: 430px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .panel-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--line);
+    .quickstart code {
       font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-2);
+      font-size: 13px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .quickstart code::-webkit-scrollbar { display: none; }
 
-    .iso-stage {
-      position: relative;
-      flex: 1;
-      min-height: 380px;
-      overflow: hidden;
-    }
-
-    #isoCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .iso-overlay-meta {
-      position: absolute;
-      left: 16px;
-      bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
+    .copy-btn {
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 12px;
       font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-      pointer-events: none;
-    }
-
-    /* Interactive CLI Terminal */
-    .cli-panel {
-      display: flex;
-      flex-direction: column;
-      min-height: 430px;
-      background: var(--surface);
-    }
-
-    .cli-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .cli-chip {
-      padding: 3px 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
+      font-size: 12px;
+      color: var(--ink);
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: 4px;
       transition: border-color 140ms var(--ease), color 140ms var(--ease);
     }
-    .cli-chip:hover { color: var(--ink); border-color: var(--line-strong); }
+    .copy-btn:hover { border-color: var(--ink); }
 
-    .cli-output {
-      flex: 1;
-      padding: 14px 16px;
-      overflow-y: auto;
-      max-height: 290px;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--ink);
-    }
-
-    .cli-line { margin: 0 0 5px; white-space: pre-wrap; word-break: break-word; }
-    .cli-line.muted  { color: var(--ink-2); }
-    .cli-line.accent { color: var(--accent); }
-    .cli-line.pass   { color: var(--pass); }
-    .cli-line.danger { color: var(--danger); }
-
-    .cli-input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-top: 1px solid var(--line);
-      background: var(--bg);
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    .cli-prompt { color: var(--accent); white-space: nowrap; }
-
-    .cli-input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    /* Bottom Half of Deck: Waterfall + Oscilloscope/Forensics */
-    .deck-subgrid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-    }
-
-    .waterfall-panel {
-      border-right: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .waterfall-list {
-      max-height: 230px;
-      overflow-y: auto;
-    }
-
-    .wf-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 62px 46px 1fr 84px 72px;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      border: 0;
-      border-bottom: 1px solid var(--line);
-      background: transparent;
-      color: var(--ink);
-      text-align: left;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      transition: background-color 120ms var(--ease);
-    }
-    .wf-row:hover { background: var(--bg); }
-
-    .wf-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .wf-bar-wrap {
-      height: 4px;
-      background: var(--line);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    .wf-bar { height: 100%; background: var(--ink); }
-    .wf-bar.blue   { background: var(--accent); }
-    .wf-bar.danger { background: var(--danger); }
-    .wf-bar.pass   { background: var(--pass); }
-
-    .wf-status {
-      display: inline-flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .scope-panel {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .scope-wrap {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .scope-stats {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-    }
-
-    #scopeSvg { width: 100%; height: 84px; display: block; }
-
-    .forensics-wrap {
-      padding: 10px 16px;
-      max-height: 120px;
-      overflow-y: auto;
-    }
-
-    .trap-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--line);
-      font-family: var(--mono);
-      font-size: 11.5px;
-    }
-    .trap-row:last-child { border-bottom: 0; }
-
-    /* ================================================================
-       SYSTEM 4: APPLE-STYLE SCROLLYTELLING ("ANATOMY OF 82.75 MS")
-       ================================================================ */
-    .scrolly-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.05fr;
-      gap: 44px;
-      align-items: start;
-    }
-
-    .scrolly-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .step-card {
-      padding: 28px 24px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      opacity: 0.56;
-      transition: opacity 220ms var(--ease), border-color 220ms var(--ease);
-    }
-
-    .step-card.active {
-      opacity: 1;
-      border-color: var(--line-strong);
-    }
-
-    .step-time {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .step-card h3 {
-      margin: 0 0 8px;
-      font-family: var(--display);
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .step-card p {
-      margin: 0;
-      color: var(--ink-2);
-      font-size: 14px;
-    }
-
-    .scrolly-sticky {
-      position: sticky;
-      top: 84px;
-      padding: 24px;
-    }
-
-    .scrolly-counter {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      padding-bottom: 16px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .scrolly-ms {
-      font-family: var(--mono);
-      font-size: 38px;
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-    }
-
-    .scrolly-svg-wrap {
-      padding: 12px 0 18px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 16px;
-    }
-
-    .code-box {
-      margin: 0;
-      padding: 14px 16px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--ink);
-      overflow-x: auto;
-    }
-
-    /* ================================================================
-       SYSTEM 5: 4 VIRTAX PRIMITIVES + LIVE /dev/kvm BENCHMARK LAB
-       ================================================================ */
-    .prim-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .prim-card {
-      padding: 18px;
-      text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--ink);
-      transition: border-color 160ms var(--ease);
-    }
-
-    .prim-card:hover { border-color: var(--line-strong); }
-    .prim-card.active { border-color: var(--accent); }
-
-    .prim-card .p-idx {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .prim-card .p-name {
-      font-family: var(--display);
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .prim-card .p-api {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--accent);
-    }
-
-    .prim-detail {
-      padding: 20px 24px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      margin-bottom: 48px;
-    }
-
-    .prim-detail h3 {
-      margin: 0 0 8px;
-      font-family: var(--display);
-      font-size: 18px;
-    }
-
-    .prim-detail p {
-      margin: 0 0 12px;
-      color: var(--ink-2);
-      font-size: 13.5px;
-    }
-
-    /* Benchmark Lab */
-    .seg-bar {
-      display: inline-flex;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      overflow: hidden;
-      background: var(--surface);
-    }
-
-    .seg-btn {
-      padding: 7px 12px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-2);
-      background: transparent;
-      border: 0;
-      border-right: 1px solid var(--line);
-    }
-    .seg-btn:last-child { border-right: 0; }
-    .seg-btn.active { background: var(--ink); color: var(--bg); }
-
-    .bench-list {
-      padding: 8px 24px;
-    }
-
-    .bench-row {
-      display: grid;
-      grid-template-columns: 230px 1fr 96px;
-      align-items: center;
-      gap: 20px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .bench-row:last-child { border-bottom: 0; }
-
-    .bench-track {
-      position: relative;
-      height: 6px;
-      background: var(--surface-2);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-
-    .bench-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      background: var(--ink);
-      transition: width 320ms var(--ease);
-    }
-    .bench-fill.wake { background: var(--accent); }
-
-    .bench-overlay-p95, .bench-overlay-max {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--muted);
-      opacity: 0;
-      transition: opacity 200ms var(--ease);
-    }
-
-    .bench-list.overlay .bench-overlay-p95,
-    .bench-list.overlay .bench-overlay-max { opacity: 1; }
-
-    .verify-strip {
-      margin-top: 16px;
-      padding: 16px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    /* ================================================================
-       SYSTEM 6: SCALE-TO-ZERO ROI & COMPUTE SIMULATOR
-       ================================================================ */
-    .roi-grid {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: 24px;
-      padding: 24px;
-    }
-
-    .slider-group {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .slider-item label {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 12px;
-      margin-bottom: 8px;
-      color: var(--ink-2);
-    }
-
-    .slider-item label strong { color: var(--ink); }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .roi-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 18px;
-    }
-
-    .roi-kpi {
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--bg);
-    }
-
-    .roi-kpi-val {
-      font-family: var(--mono);
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .roi-kpi-val.blue { color: var(--accent); }
-
-    .roi-kpi-lbl {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    /* ================================================================
-       SYSTEM 7: QUICK START TERMINAL + FOOTER
-       ================================================================ */
-    .qs-card { overflow: hidden; }
-
-    .qs-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg);
-    }
-
-    .qs-tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .qs-tab {
-      padding: 5px 10px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-2);
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 4px;
-    }
-    .qs-tab.active {
-      color: var(--ink);
-      background: var(--surface);
-      border-color: var(--line);
-    }
-
-    .qs-pre {
-      margin: 0;
-      padding: 18px 20px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      line-height: 1.65;
-      color: var(--ink);
-      overflow-x: auto;
-    }
-
+    /* Minimal 1-Line Footer */
     .footer {
-      padding: 32px 0 48px;
-      font-size: 12.5px;
-      color: var(--ink-2);
+      margin-top: var(--rhythm);
+      padding: 28px 0 40px;
+      border-top: 1px solid var(--line);
     }
 
     .footer-inner {
@@ -980,532 +721,257 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
     }
 
-    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .footer-links a:hover { color: var(--ink); }
 
     /* ================================================================
-       MODALS: CMD+K COMMAND PALETTE & WIRESHARK INSPECTOR DRAWER
+       RESPONSIVE BREAKPOINTS (Zero horizontal overflow down to 320px)
        ================================================================ */
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(9, 9, 11, 0.36);
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 12vh 16px 24px;
-    }
-    .backdrop[hidden] { display: none; }
-
-    .palette {
-      width: 100%;
-      max-width: 560px;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .palette-input {
-      width: 100%;
-      padding: 15px 18px;
-      border: 0;
-      border-bottom: 1px solid var(--line);
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 13px;
-      outline: 0;
-    }
-
-    .palette-list {
-      max-height: 320px;
-      overflow-y: auto;
-      padding: 6px;
-    }
-
-    .palette-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--ink);
-      font-size: 13px;
-      text-align: left;
-    }
-    .palette-item:hover, .palette-item.selected { background: var(--surface-2); }
-    .palette-item kbd {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* Slide-Over Packet & eBPF Inspector Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 95;
-      background: rgba(9, 9, 11, 0.28);
-      display: flex;
-      justify-content: flex-end;
-    }
-    .drawer-backdrop[hidden] { display: none; }
-
-    .drawer {
-      width: min(460px, 100%);
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      border-top: 0;
-      border-right: 0;
-      border-bottom: 0;
-    }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    .drawer-block h4 {
-      margin: 0 0 8px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    .kv-table {
-      width: 100%;
-      border-collapse: collapse;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-    }
-    .kv-table td {
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-      word-break: break-all;
-    }
-    .kv-table tr:last-child td { border-bottom: 0; }
-    .kv-k { color: var(--ink-2); width: 46%; }
-
-    /* ================================================================
-       RESPONSIVE (Clean down to 390px, zero overflow)
-       ================================================================ */
-    @media (max-width: 960px) {
-      .nav-links { display: none; }
-      .deck-grid, .deck-subgrid, .scrolly-grid, .prim-detail, .roi-grid {
-        grid-template-columns: 1fr;
-      }
-      .iso-panel, .waterfall-panel { border-right: 0; border-bottom: 1px solid var(--line); }
-      .prim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ticker-cell:nth-child(5) { grid-column: span 2; border-top: 1px solid var(--line); }
-      .scrolly-sticky { position: static; }
-    }
-
-    @media (max-width: 600px) {
-      .container { padding: 0 16px; }
-      .tag-chip, .cursor-hud { display: none; }
-      .bench-row { grid-template-columns: 1fr 82px; gap: 10px; }
-      .bench-track { grid-column: span 2; order: 3; }
-      .wf-row { grid-template-columns: 52px 38px 1fr 62px; }
-      .wf-bar-wrap { display: none; }
-      .roi-kpis { grid-template-columns: 1fr; }
+    @media (max-width: 720px) {
+      .nav { gap: 14px; }
+      .nav .hide-sm { display: none; }
+      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric-cell:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+      .metric-cell:nth-child(4) { border-top: 1px solid var(--line); }
+      .sim-body, .sim-footer { padding-left: 16px; padding-right: 16px; }
+      .bench-bar-cell, .bench-table th.bar-col { display: none; }
+      .quickstart { flex-direction: column; align-items: stretch; }
+      .copy-btn { align-self: flex-end; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .pulse-dot { animation: none; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- SYSTEM 2: STICKY FROSTED GLASS DOCK -->
-  <header class="topbar glass">
+  <!-- SECTION 1: MINIMAL TOP BAR -->
+  <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#" class="brand">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span>RIFT // VIRTAX</span>
-        <span class="tag-chip">KVM SANDBOX</span>
+      <a href="#" class="brand" aria-label="Rift home">
+        <span>Rift</span>
+        <span class="brand-sep">/ virtax</span>
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#hypervisor">Hypervisor</a>
-        <a href="#journey">82ms Journey</a>
-        <a href="#primitives">Primitives</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#roi">ROI Calc</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#simulator" class="hide-sm">Simulator</a>
+        <a href="#benchmarks" class="hide-sm">Benchmarks</a>
+        <a href="https://github.com/GaneshEiGo/rift" target="_blank" rel="noopener">GitHub &rarr;</a>
+        <button type="button" id="sparks-toggle" class="sparks-toggle" aria-pressed="true">Sparks: On</button>
       </nav>
-      <div class="dock-controls">
-        <button type="button" class="dock-btn" id="cmdBtn" title="Open Command Palette">&#8984;K</button>
-        <button type="button" class="dock-btn" id="sfxBtn" aria-pressed="false">SFX: OFF</button>
-        <button type="button" class="dock-btn on" id="sparksBtn" aria-pressed="true">SPARKS: ON</button>
-        <button type="button" class="dock-btn" id="themeBtn">INK</button>
-      </div>
     </div>
   </header>
 
   <main>
-    <!-- SYSTEM 1: FULL-BLEED HERO CANVAS + BLUEPRINT GRID + MICRO-FIREWORKS -->
+    <!-- SECTION 2: APPLE / SWISS HERO -->
     <section class="hero" id="hero">
-      <canvas id="heroCanvas" aria-hidden="true"></canvas>
-      <div class="cursor-hud" id="cursorHud" aria-hidden="true">X: 0000 &middot; Y: 0000 &middot; /dev/kvm: READY</div>
-
-      <div class="container hero-main">
-        <div class="eyebrow-pill">
-          <span class="dot dot-blue" aria-hidden="true"></span>
-          <span>VIRTAX HOLIDAY HACKATHON &middot; TEAM REQOX &middot; LIVE /dev/kvm VERIFIED</span>
-        </div>
+      <canvas id="spark-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-content">
+        <p class="eyebrow">Virtax Holiday Hackathon &middot; Team Reqox</p>
         <h1>MicroVMs that sleep at 0 MB, wake in 82 ms, and heal themselves.</h1>
         <p class="hero-sub">
-          Rift composes all four official Virtax SDK primitives&mdash;<span class="mono">Machine</span>, <span class="mono">CoW Disk</span>, <span class="mono">eBPF Network</span>, and <span class="mono">Point</span>&mdash;into a single async Python L7 gateway with single-flight wake, counterfactual crash healing, and silent exploit quarantine.
+          An async L7 gateway composing all four Virtax primitives&mdash;Machine, CoW Disk, eBPF Network, and Point&mdash;into a single Python control plane.
         </p>
-        <div class="action-row">
-          <a href="#hypervisor" class="btn btn-primary magnetic">Enter Hypervisor Console &darr;</a>
-          <button type="button" class="btn btn-line magnetic" id="heroCmdBtn">Open Command Palette (&#8984;K)</button>
-          <a href="https://youtu.be/dvAvIo9OPdU" target="_blank" rel="noopener" class="btn btn-ghost">Watch 3-Min Demo &#8599;</a>
-          <a href="https://github.com/GaneshEiGo/rift" target="_blank" rel="noopener" class="btn btn-ghost">GitHub Repo &#8599;</a>
+        <div class="cta-row">
+          <a href="#simulator" class="btn btn-primary">Try Interactive Simulator</a>
+          <a href="https://github.com/GaneshEiGo/rift" target="_blank" rel="noopener" class="btn btn-secondary">View GitHub Repo</a>
         </div>
-      </div>
 
-      <div class="ticker-strip">
-        <div class="container ticker-grid">
-          <div class="ticker-cell">
-            <span class="ticker-val accent" data-count="82.75" data-suffix=" ms">82.75 ms</span>
-            <span class="ticker-lbl">WAKE p50</span>
+        <div class="metrics-strip" aria-label="Key live hardware metrics">
+          <div class="metric-cell">
+            <span class="metric-val">82.75 ms</span>
+            <span class="metric-label">Wake p50</span>
           </div>
-          <div class="ticker-cell">
-            <span class="ticker-val" data-count="155.45" data-suffix=" ms">155.45 ms</span>
-            <span class="ticker-lbl">POINT CAPTURE</span>
+          <div class="metric-cell">
+            <span class="metric-val">0 MB</span>
+            <span class="metric-label">Idle RAM</span>
           </div>
-          <div class="ticker-cell">
-            <span class="ticker-val" data-count="176.03" data-suffix=" ms">176.03 ms</span>
-            <span class="ticker-lbl">CoW FORK + eBPF</span>
+          <div class="metric-cell">
+            <span class="metric-val">176.03 ms</span>
+            <span class="metric-label">CoW Fork</span>
           </div>
-          <div class="ticker-cell">
-            <span class="ticker-val" data-count="218.43" data-suffix=" ms">218.43 ms</span>
-            <span class="ticker-lbl">HIBERNATE</span>
-          </div>
-          <div class="ticker-cell">
-            <span class="ticker-val">0 MB</span>
-            <span class="ticker-lbl">IDLE RAM</span>
+          <div class="metric-cell">
+            <span class="metric-val">4 / 4</span>
+            <span class="metric-label">Primitives</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SYSTEM 3: FLAGSHIP INTERACTIVE HYPERVISOR DECK -->
-    <section class="section" id="hypervisor">
+    <!-- SECTION 3: ONE UNIFIED INTERACTIVE ARCHITECTURAL SIMULATOR -->
+    <section class="section" id="simulator">
       <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="sec-kicker">Interactive Control Plane</p>
-            <h2 class="sec-title">2.5D Isometric Hypervisor &amp; Live Rift CLI</h2>
-          </div>
-          <button type="button" class="dock-btn on" id="autopilotBtn" aria-pressed="true">AUTO-PILOT: ON</button>
+        <div class="section-head">
+          <h2>Interactive Architecture</h2>
+          <p class="section-meta">machine &middot; disk &middot; network &middot; point</p>
         </div>
 
-        <div class="card">
-          <div class="deck-toolbar">
-            <div class="deck-actions">
-              <button type="button" class="btn btn-line btn-xs" id="actHibernate">Hibernate (0 MB)</button>
-              <button type="button" class="btn btn-primary btn-xs" id="actBurst">20x Single-Flight Burst</button>
-              <button type="button" class="btn btn-line btn-xs" id="actCrash">Inject 500 Crash</button>
-              <button type="button" class="btn btn-line btn-xs" id="actHeal">Rewind &amp; Heal 3x</button>
-              <button type="button" class="btn btn-line btn-xs" id="actAttack">Simulate SQLi Shunt</button>
-            </div>
-            <span class="mono" style="font-size:11.5px; color:var(--ink-2);" id="vmStateBadge">
-              worker-0 &middot; AWAKE &middot; 512 MiB
-            </span>
+        <div class="sim-frame">
+          <span class="crosshair ch-tl" aria-hidden="true"></span>
+          <span class="crosshair ch-tr" aria-hidden="true"></span>
+          <span class="crosshair ch-bl" aria-hidden="true"></span>
+          <span class="crosshair ch-br" aria-hidden="true"></span>
+
+          <div class="tablist" role="tablist" aria-label="Rift simulator modes" id="sim-tablist">
+            <button type="button" class="tab-btn" role="tab" id="tab-wake" aria-selected="true" aria-controls="panel-wake" data-tab="wake">
+              Scale-to-Zero Wake
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-heal" aria-selected="false" aria-controls="panel-heal" tabindex="-1" data-tab="heal">
+              Time-Travel Heal
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-trap" aria-selected="false" aria-controls="panel-trap" tabindex="-1" data-tab="trap">
+              Exploit Quarantine
+            </button>
+            <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
           </div>
 
-          <div class="deck-grid">
-            <!-- A. 2.5D Isometric Hypervisor Canvas -->
-            <div class="iso-panel">
-              <div class="panel-bar">
-                <span>ISOMETRIC STACK &middot; /dev/kvm &middot; worker-0 (2 vCPU / 512 MiB)</span>
-                <span id="isoModeLabel">LIVE SINGLE-PLANE</span>
+          <div class="sim-stage-wrap" id="sim-stage-wrap">
+            <svg id="sim-svg" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rift microVM architecture diagram"></svg>
+            <canvas id="sim-canvas" aria-hidden="true"></canvas>
+          </div>
+
+          <!-- Tab 1 Controls: Scale-to-Zero -->
+          <div class="sim-body" id="panel-wake" role="tabpanel" aria-labelledby="tab-wake">
+            <div class="sim-controls">
+              <div class="sim-btn-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-hibernate">Hibernate (0 MB)</button>
+                <button type="button" class="btn btn-mono btn-sm" id="btn-burst">Send 20x Concurrent Burst</button>
               </div>
-              <div class="iso-stage" id="isoStage">
-                <canvas id="isoCanvas" aria-label="2.5D isometric hypervisor visualization"></canvas>
-                <div class="iso-overlay-meta" id="isoMeta">
-                  <span>RAM: <strong id="metaRam">512 MiB</strong></span>
-                  <span>POINTS: <strong id="metaPoints">4</strong></span>
-                  <span>eBPF DROPS: <strong id="metaDrops">0</strong></span>
+              <span class="sim-hint" id="wake-hint">worker-0 &middot; 512 MiB active</span>
+            </div>
+            <div class="ram-block">
+              <div class="ram-meta">
+                <span>CoW Memory Footprint (32 pages &times; 16 MiB)</span>
+                <span id="ram-readout">512 MiB / 512 MiB</span>
+              </div>
+              <div class="ram-grid" id="ram-grid" aria-label="CoW RAM allocation bar"></div>
+            </div>
+          </div>
+
+          <!-- Tab 2 Controls: Time-Travel Heal -->
+          <div class="sim-body" id="panel-heal" role="tabpanel" aria-labelledby="tab-heal" hidden>
+            <div class="sim-controls">
+              <div class="sim-btn-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-crash">Trigger 500</button>
+                <button type="button" class="btn btn-mono btn-sm" id="btn-rewind">Rewind &amp; Fork 3x</button>
+              </div>
+              <span class="sim-hint" id="heal-hint">checkpoint: Point t-15s ready</span>
+            </div>
+          </div>
+
+          <!-- Tab 3 Controls: Exploit Quarantine -->
+          <div class="sim-body" id="panel-trap" role="tabpanel" aria-labelledby="tab-trap" hidden>
+            <div class="sim-controls">
+              <div class="sim-btn-group">
+                <button type="button" class="btn btn-mono btn-sm" id="btn-exploit">Send SQLi / Traversal Payload</button>
+              </div>
+              <span class="sim-hint" id="trap-hint">eBPF sandbox: egress=False</span>
+            </div>
+            <div class="forensic-list" id="forensic-list" aria-live="polite"></div>
+          </div>
+
+          <div class="sim-footer">
+            <div class="telemetry-line" aria-live="polite">
+              <span class="dot" id="telemetry-dot" aria-hidden="true"></span>
+              <span id="telemetry-text">single-flight lock ready &middot; worker-0 awake (512 MiB)</span>
+            </div>
+            <span class="sim-disclaimer">Interactive sandbox replaying verified /dev/kvm telemetry.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIVE /dev/kvm BENCHMARKS + QUICK START -->
+    <section class="section" id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <h2>Live /dev/kvm Benchmarks</h2>
+          <p class="section-meta">worker-0 &middot; 2 vCPU &middot; 512 MiB &middot; live /dev/kvm</p>
+        </div>
+
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Primitive</th>
+              <th class="bar-col" aria-label="p50 latency bar">p50 scale (750 ms axis)</th>
+              <th class="num">p50</th>
+              <th class="num">p95</th>
+              <th class="num">max</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="bench-prim">machine.wake</td>
+              <td class="bench-bar-cell">
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill wake" style="width: 11.03%"></div>
+                  <div class="bar-max-tick" style="left: 61.99%"></div>
                 </div>
-              </div>
-            </div>
-
-            <!-- B. Built-in Interactive Rift CLI -->
-            <div class="cli-panel">
-              <div class="panel-bar">
-                <span>RIFT INTERACTIVE SHELL</span>
-                <span>TAB AUTOCOMPLETE</span>
-              </div>
-              <div class="cli-chips">
-                <button type="button" class="cli-chip" data-cmd="rift burst 50">rift burst 50</button>
-                <button type="button" class="cli-chip" data-cmd="rift hibernate">rift hibernate</button>
-                <button type="button" class="cli-chip" data-cmd="rift crash">rift crash</button>
-                <button type="button" class="cli-chip" data-cmd="rift heal --apply">rift heal --apply</button>
-                <button type="button" class="cli-chip" data-cmd="rift attack sqli">rift attack sqli</button>
-                <button type="button" class="cli-chip" data-cmd="rift bench">rift bench</button>
-              </div>
-              <div class="cli-output" id="cliOutput" aria-live="polite"></div>
-              <form class="cli-input-row" id="cliForm" autocomplete="off">
-                <span class="cli-prompt">reqox@worker-0:~$</span>
-                <input type="text" class="cli-input" id="cliInput" placeholder="type 'help' or 'rift burst 50'..." aria-label="Rift CLI command input" />
-              </form>
-            </div>
-          </div>
-
-          <!-- C & D. Waterfall (click to inspect) + Oscilloscope & Forensics -->
-          <div class="deck-subgrid">
-            <div class="waterfall-panel">
-              <div class="panel-bar">
-                <span>REQUEST WATERFALL (CLICK ANY ROW TO INSPECT)</span>
-                <span id="wfCount">0 req</span>
-              </div>
-              <div class="waterfall-list" id="waterfallList"></div>
-            </div>
-
-            <div class="scope-panel">
-              <div class="panel-bar">
-                <span>LATENCY OSCILLOSCOPE &amp; FORENSICS</span>
-                <span>SLA 150 ms</span>
-              </div>
-              <div class="scope-wrap">
-                <div class="scope-stats">
-                  <span>p50: <strong id="scopeP50">82.75 ms</strong></span>
-                  <span>p95: <strong id="scopeP95">305.80 ms</strong></span>
-                  <span>Demo Saved: <strong>$0.000085</strong></span>
+              </td>
+              <td class="num num-strong">82.75 ms</td>
+              <td class="num num-muted">305.80 ms</td>
+              <td class="num num-muted">464.96 ms</td>
+            </tr>
+            <tr>
+              <td class="bench-prim">machine.capture <span>(Point)</span></td>
+              <td class="bench-bar-cell">
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width: 20.73%"></div>
+                  <div class="bar-max-tick" style="left: 48.00%"></div>
                 </div>
-                <svg id="scopeSvg" viewBox="0 0 420 84" preserveAspectRatio="none" aria-label="Live latency oscilloscope">
-                  <line x1="0" y1="42" x2="420" y2="42" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1" />
-                  <polyline id="scopeLine" fill="none" stroke="var(--accent)" stroke-width="1.8" points="" />
-                  <circle id="scopeDot" cx="410" cy="42" r="3.5" fill="var(--accent)" />
-                </svg>
-              </div>
-              <div class="forensics-wrap" id="forensicsList">
-                <div class="mono" style="font-size:11.5px; color:var(--muted);">No quarantined exploit clones yet. Run <strong>rift attack sqli</strong>.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+              </td>
+              <td class="num num-strong">155.45 ms</td>
+              <td class="num num-muted">307.81 ms</td>
+              <td class="num num-muted">359.99 ms</td>
+            </tr>
+            <tr>
+              <td class="bench-prim">CoW Fork + egress=False</td>
+              <td class="bench-bar-cell">
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width: 23.47%"></div>
+                  <div class="bar-max-tick" style="left: 39.77%"></div>
+                </div>
+              </td>
+              <td class="num num-strong">176.03 ms</td>
+              <td class="num num-muted">264.44 ms</td>
+              <td class="num num-muted">298.24 ms</td>
+            </tr>
+            <tr>
+              <td class="bench-prim">machine.hibernate</td>
+              <td class="bench-bar-cell">
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width: 29.12%"></div>
+                  <div class="bar-max-tick" style="left: 95.25%"></div>
+                </div>
+              </td>
+              <td class="num num-strong">218.43 ms</td>
+              <td class="num num-muted">544.22 ms</td>
+              <td class="num num-muted">714.36 ms</td>
+            </tr>
+          </tbody>
+        </table>
 
-    <!-- SYSTEM 4: APPLE-STYLE SCROLLYTELLING ("ANATOMY OF 82.75 MS") -->
-    <section class="section" id="journey">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="sec-kicker">Scroll-Driven Microsecond Breakdown</p>
-            <h2 class="sec-title">Anatomy of 82.75 ms</h2>
-          </div>
-          <span class="mono" style="font-size:12px; color:var(--ink-2);">Scroll chapters to scrub the lifecycle</span>
-        </div>
+        <p class="bench-ledger">
+          End-to-end live demo: 5 requests &middot; 1 exploit shunted &middot; $0.000085 saved &middot; 100% pytest invariants passing.
+        </p>
 
-        <div class="scrolly-grid">
-          <div class="scrolly-steps" id="scrollySteps">
-            <article class="step-card active" data-step="0">
-              <div class="step-time"><span class="dot"></span> 0.00 ms &middot; STEP 01</div>
-              <h3>Idle Zero-Footprint</h3>
-              <p>When traffic subsides, Rift hibernates <span class="mono">worker-0</span> to 0 MB RAM and 0% CPU. Full heap pages, open file descriptors, and Python runtime state stay frozen in Virtax Point storage.</p>
-            </article>
-            <article class="step-card" data-step="1">
-              <div class="step-time"><span class="dot dot-blue"></span> 0.40 ms &middot; STEP 02</div>
-              <h3>Single-Flight Barrier</h3>
-              <p>20 concurrent HTTP requests hit the sleeping origin simultaneously. An <span class="mono">asyncio.Lock + Future</span> barrier elects one leader and parks 19 waiters cleanly&mdash;shielded even if the leader cancels.</p>
-            </article>
-            <article class="step-card" data-step="2">
-              <div class="step-time"><span class="dot dot-blue"></span> 82.75 ms &middot; STEP 03</div>
-              <h3>Live /dev/kvm Wake</h3>
-              <p>A single <span class="mono">machine.wake()</span> call maps memory pages back onto <span class="mono">/dev/kvm</span> in 82.75 ms p50&mdash;zero cold boot, zero container image pull, zero interpreter warmup.</p>
-            </article>
-            <article class="step-card" data-step="3">
-              <div class="step-time"><span class="dot"></span> 155.45 ms &middot; STEP 04</div>
-              <h3>Rolling Point Capture</h3>
-              <p>Periodic <span class="mono">machine.capture()</span> snapshots maintain a rolling pre-crash safety net paired with a 60-second L7 request ring buffer for deterministic replay.</p>
-            </article>
-            <article class="step-card" data-step="4">
-              <div class="step-time"><span class="dot dot-pass"></span> 176.03 ms &middot; STEP 05</div>
-              <h3>Counterfactual Heal &amp; Exploit Shunt</h3>
-              <p>On an HTTP 500 or exploit signature, Rift forks a Copy-on-Write clone inside an <span class="mono">egress=False</span> eBPF network in 176.03 ms, with <span class="mono">AsyncExitStack</span> guaranteeing zero-leak teardown.</p>
-            </article>
-          </div>
-
-          <div class="card scrolly-sticky">
-            <div class="scrolly-counter">
-              <div>
-                <div class="mono" style="font-size:11px; color:var(--muted);" id="scrollyLabel">STATE // HIBERNATED</div>
-                <div class="scrolly-ms" id="scrollyMs">0.00 ms</div>
-              </div>
-              <span class="tag-chip" id="scrollyPrim">virtax.Machine</span>
-            </div>
-            <div class="scrolly-svg-wrap">
-              <svg id="scrollySvg" viewBox="0 0 460 120" width="100%" height="120" aria-label="Lifecycle timeline diagram"></svg>
-            </div>
-            <pre class="code-box" id="scrollyCode"></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SYSTEM 5: 4 VIRTAX PRIMITIVES + LIVE /dev/kvm BENCHMARK LAB -->
-    <section class="section" id="primitives">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="sec-kicker">Full SDK Coverage &middot; virtax&gt;=0.1.29</p>
-            <h2 class="sec-title">Four Virtax Primitives, Zero Shortcuts</h2>
-          </div>
-        </div>
-
-        <div class="prim-grid" id="primGrid">
-          <button type="button" class="prim-card active" data-prim="machine">
-            <div class="p-idx">PRIMITIVE 01</div>
-            <div class="p-name">Machine</div>
-            <div class="p-api">wake() / hibernate()</div>
-          </button>
-          <button type="button" class="prim-card" data-prim="point">
-            <div class="p-idx">PRIMITIVE 02</div>
-            <div class="p-name">Point</div>
-            <div class="p-api">capture() / restore()</div>
-          </button>
-          <button type="button" class="prim-card" data-prim="disk">
-            <div class="p-idx">PRIMITIVE 03</div>
-            <div class="p-name">CoW Disk</div>
-            <div class="p-api">fork(parent_point)</div>
-          </button>
-          <button type="button" class="prim-card" data-prim="network">
-            <div class="p-idx">PRIMITIVE 04</div>
-            <div class="p-name">eBPF Network</div>
-            <div class="p-api">egress=False</div>
-          </button>
-        </div>
-
-        <div class="card prim-detail" id="primDetail"></div>
-
-        <!-- Live /dev/kvm Benchmark Lab -->
-        <div id="benchmarks" style="padding-top:16px;">
-          <div class="sec-head">
-            <div>
-              <p class="sec-kicker">Hardware Proof &middot; worker-0 &middot; 2 vCPU &middot; 512 MiB &middot; rift-prod</p>
-              <h2 class="sec-title">Live /dev/kvm Benchmark Lab</h2>
-            </div>
-            <div class="seg-bar" role="group" aria-label="Benchmark percentile selector">
-              <button type="button" class="seg-btn active" data-pct="p50">p50</button>
-              <button type="button" class="seg-btn" data-pct="p95">p95</button>
-              <button type="button" class="seg-btn" data-pct="max">Max</button>
-              <button type="button" class="seg-btn" data-pct="all">All Overlay</button>
-            </div>
-          </div>
-
-          <div class="card bench-list" id="benchList"></div>
-
-          <div class="card verify-strip">
-            <span><strong>scripts/demo_traffic.sh</strong> &middot; 5 Requests / 1 Exploit Shunt</span>
-            <span>15,607.1 ms Active &middot; 853.7 ms Hibernated</span>
-            <span>$0.000085 Saved &middot; <strong style="color:var(--pass);">100% Pytest Invariants Passing</strong></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SYSTEM 6: SCALE-TO-ZERO COST & COMPUTE SIMULATOR -->
-    <section class="section" id="roi">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="sec-kicker">Fleet Economics</p>
-            <h2 class="sec-title">Scale-to-Zero Compute &amp; RAM Simulator</h2>
-          </div>
-        </div>
-
-        <div class="card roi-grid">
-          <div class="slider-group">
-            <div class="slider-item">
-              <label for="slFleet"><span>Fleet Size (MicroVMs)</span><strong id="valFleet">64 VMs</strong></label>
-              <input type="range" id="slFleet" min="1" max="500" value="64" />
-            </div>
-            <div class="slider-item">
-              <label for="slIdle"><span>Idle Window (%)</span><strong id="valIdle">82% idle</strong></label>
-              <input type="range" id="slIdle" min="10" max="98" value="82" />
-            </div>
-            <div class="slider-item">
-              <label for="slRam"><span>RAM per MicroVM</span><strong id="valRam">512 MiB</strong></label>
-              <input type="range" id="slRam" min="256" max="4096" step="256" value="512" />
-            </div>
-            <div class="roi-kpis">
-              <div class="roi-kpi">
-                <div class="roi-kpi-val blue" id="roiPct">82.0%</div>
-                <div class="roi-kpi-lbl">COMPUTE SAVED</div>
-              </div>
-              <div class="roi-kpi">
-                <div class="roi-kpi-val" id="roiGbHrs">18,893</div>
-                <div class="roi-kpi-lbl">GB-HRS / MO SAVED</div>
-              </div>
-              <div class="roi-kpi">
-                <div class="roi-kpi-val" id="roiIdleRam">26.2 GB</div>
-                <div class="roi-kpi-lbl">IDLE RAM ZEROED</div>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div class="mono" style="display:flex; justify-content:space-between; font-size:11px; color:var(--ink-2); margin-bottom:10px;">
-              <span>30-DAY CUMULATIVE MEMORY-HOURS</span>
-              <span>Gray: Always-On &middot; <span style="color:var(--accent);">Blue: Rift Scale-to-Zero</span></span>
-            </div>
-            <svg id="roiSvg" viewBox="0 0 520 210" width="100%" height="210" aria-label="Always-On vs Rift Scale-to-Zero comparison chart"></svg>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SYSTEM 7: QUICK START TERMINAL -->
-    <section class="section" style="border-bottom:0; padding-bottom:40px;">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="sec-kicker">Run Locally in 30 Seconds</p>
-            <h2 class="sec-title">Quick Start</h2>
-          </div>
-        </div>
-
-        <div class="card qs-card">
-          <div class="qs-tabs">
-            <div class="qs-tab-list" id="qsTabList">
-              <button type="button" class="qs-tab active" data-qs="mock">Mock Mode</button>
-              <button type="button" class="qs-tab" data-qs="kvm">Live /dev/kvm</button>
-              <button type="button" class="qs-tab" data-qs="bench">Run Benchmarks</button>
-              <button type="button" class="qs-tab" data-qs="pytest">Verify Pytest</button>
-            </div>
-            <button type="button" class="dock-btn" id="qsCopyBtn">Copy Command</button>
-          </div>
-          <pre class="qs-pre" id="qsCode"></pre>
+        <div class="quickstart" aria-label="Quick start command">
+          <code id="qs-cmd">git clone https://github.com/GaneshEiGo/rift.git &amp;&amp; cd rift &amp;&amp; pip install -e . &amp;&amp; rift --mock up</code>
+          <button type="button" class="copy-btn" id="copy-btn">Copy</button>
         </div>
       </div>
     </section>
@@ -1513,34 +979,16 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>Built solo by Team Reqox &mdash; Ganesh Kaduri (@GaneshEiGo) for the Virtax Holiday Hackathon</span>
+      <span>Built by Team Reqox (Ganesh Kaduri &middot; @GaneshEiGo)</span>
       <div class="footer-links">
         <a href="https://github.com/GaneshEiGo/rift" target="_blank" rel="noopener">GitHub</a>
+        <span aria-hidden="true">&middot;</span>
         <a href="https://github.com/GaneshEiGo/rift#live-hardware-benchmarks-virtax-devkvm" target="_blank" rel="noopener">Benchmarks</a>
-        <a href="https://youtu.be/dvAvIo9OPdU" target="_blank" rel="noopener">YouTube Demo</a>
+        <span aria-hidden="true">&middot;</span>
         <a href="https://virtax.dev/hackathon/" target="_blank" rel="noopener">Virtax Hackathon</a>
       </div>
     </div>
   </footer>
-
-  <!-- CMD+K COMMAND PALETTE MODAL -->
-  <div class="backdrop" id="cmdModal" hidden>
-    <div class="palette glass" role="dialog" aria-modal="true" aria-label="Command palette">
-      <input type="text" class="palette-input" id="cmdSearch" placeholder="Type a command or action (e.g. burst, heal, ink, sfx)..." />
-      <div class="palette-list" id="cmdList"></div>
-    </div>
-  </div>
-
-  <!-- WIRESHARK-STYLE PACKET & eBPF INSPECTOR DRAWER -->
-  <div class="drawer-backdrop" id="drawerModal" hidden>
-    <aside class="drawer glass" role="dialog" aria-modal="true" aria-label="Packet and eBPF inspector">
-      <div class="drawer-head">
-        <span class="mono" style="font-size:12px; font-weight:600;" id="drawerTitle">PACKET INSPECTOR</span>
-        <button type="button" class="dock-btn" id="drawerClose">ESC</button>
-      </div>
-      <div class="drawer-body" id="drawerBody"></div>
-    </aside>
-  </div>
 
   <script>
     (() => {
@@ -1548,1141 +996,632 @@
 
       const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
-      const isInk = () => document.documentElement.getAttribute('data-theme') === 'ink';
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+      const easeIn  = (t) => t * t;
 
       /* ================================================================
-         1. PROCEDURAL WEB AUDIO ENGINE (Zero external MP3s)
-         ================================================================ */
-      const sfx = {
-        enabled: false,
-        ctx: null,
-        init() {
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-          }
-          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        },
-        click() {
-          if (!this.enabled) return;
-          this.init(); if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          const o = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(1100, t);
-          o.frequency.exponentialRampToValueAtTime(280, t + 0.016);
-          g.gain.setValueAtTime(0.06, t);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
-          o.connect(g).connect(this.ctx.destination);
-          o.start(t); o.stop(t + 0.02);
-        },
-        wake() {
-          if (!this.enabled) return;
-          this.init(); if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          const o = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(110, t);
-          o.frequency.exponentialRampToValueAtTime(440, t + 0.22);
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.linearRampToValueAtTime(0.07, t + 0.06);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-          o.connect(g).connect(this.ctx.destination);
-          o.start(t); o.stop(t + 0.28);
-        },
-        alert() {
-          if (!this.enabled) return;
-          this.init(); if (!this.ctx) return;
-          [0, 0.09].forEach((off) => {
-            const t = this.ctx.currentTime + off;
-            const o = this.ctx.createOscillator();
-            const g = this.ctx.createGain();
-            o.type = 'square';
-            o.frequency.setValueAtTime(880, t);
-            g.gain.setValueAtTime(0.035, t);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-            o.connect(g).connect(this.ctx.destination);
-            o.start(t); o.stop(t + 0.065);
-          });
-        },
-        chord() {
-          if (!this.enabled) return;
-          this.init(); if (!this.ctx) return;
-          [523.25, 659.25, 783.99].forEach((freq, i) => {
-            const t = this.ctx.currentTime + i * 0.03;
-            const o = this.ctx.createOscillator();
-            const g = this.ctx.createGain();
-            o.type = 'sine';
-            o.frequency.setValueAtTime(freq, t);
-            g.gain.setValueAtTime(0.04, t);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
-            o.connect(g).connect(this.ctx.destination);
-            o.start(t); o.stop(t + 0.38);
-          });
-        }
-      };
-
-      /* ================================================================
-         2. UNIFIED ZERO-JANK RAF SCHEDULER
+         1. UNIFIED ZERO-JANK RAF SCHEDULER (Viewport & Visibility Gated)
          ================================================================ */
       const scheduler = {
         rafId: 0,
         lastTs: 0,
-        heroVis: true,
-        isoVis: false,
+        heroVisible: true,
+        simVisible: false,
         tick(ts) {
           scheduler.rafId = 0;
           if (document.hidden) { scheduler.lastTs = 0; return; }
           const dt = scheduler.lastTs ? Math.min((ts - scheduler.lastTs) / 1000, 0.05) : 1 / 60;
           scheduler.lastTs = ts;
-          if (scheduler.heroVis && !REDUCED) heroFX.step(dt);
-          if (scheduler.isoVis && !REDUCED) iso.step(dt);
-          if ((scheduler.heroVis || scheduler.isoVis) && !REDUCED) {
+
+          let needMore = false;
+          if (scheduler.heroVisible && sparks.enabled && !REDUCED) {
+            sparks.step(dt);
+            needMore = true;
+          }
+          if (scheduler.simVisible && sim.beams.length > 0) {
+            sim.step(dt);
+            if (sim.beams.length > 0) needMore = true;
+          }
+          if (needMore) {
             scheduler.rafId = requestAnimationFrame(scheduler.tick);
           } else {
             scheduler.lastTs = 0;
           }
         },
         sync() {
-          const want = !document.hidden && !REDUCED && (scheduler.heroVis || scheduler.isoVis);
-          if (want && !scheduler.rafId) {
+          const heroActive = scheduler.heroVisible && sparks.enabled && !REDUCED;
+          const simActive  = scheduler.simVisible && sim.beams.length > 0;
+          const wantRun = !document.hidden && (heroActive || simActive);
+          if (wantRun && !scheduler.rafId) {
             scheduler.rafId = requestAnimationFrame(scheduler.tick);
-          } else if (!want && scheduler.rafId) {
+          } else if (!wantRun && scheduler.rafId) {
             cancelAnimationFrame(scheduler.rafId);
             scheduler.rafId = 0;
             scheduler.lastTs = 0;
           }
         }
       };
+
       document.addEventListener('visibilitychange', () => scheduler.sync());
 
       /* ================================================================
-         3. HERO CANVAS: BLUEPRINT GRID + CURSOR HUD + MICRO-FIREWORKS
+         2. HERO HAIRLINE MICRO-SPARKS CANVAS (#0A0A0A + #0052FF ONLY)
          ================================================================ */
       const heroEl = document.getElementById('hero');
-      const heroCanvas = document.getElementById('heroCanvas');
-      const hCtx = heroCanvas.getContext('2d');
-      const cursorHud = document.getElementById('cursorHud');
+      const sparkCanvas = document.getElementById('spark-canvas');
+      const sparkCtx = sparkCanvas.getContext('2d');
+      const sparksBtn = document.getElementById('sparks-toggle');
 
-      const heroFX = {
-        w: 0, h: 0,
-        mx: -999, my: -999,
-        sparksOn: !REDUCED,
-        particles: [],
-        nextBurst: 0.9,
+      const sparks = {
+        enabled: !REDUCED,
+        w: 0,
+        h: 0,
+        bursts: [],
+        nextSpawn: 0.7,
+        lastClick: 0,
         resize() {
-          const r = heroEl.getBoundingClientRect();
+          const rect = heroEl.getBoundingClientRect();
           const dpr = DPR();
-          this.w = r.width; this.h = r.height;
-          heroCanvas.width = Math.max(1, Math.round(r.width * dpr));
-          heroCanvas.height = Math.max(1, Math.round(r.height * dpr));
-          hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this.w = rect.width;
+          this.h = rect.height;
+          sparkCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+          sparkCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+          sparkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         },
-        burst(x, y, accentHeavy) {
-          if (!this.sparksOn || REDUCED) return;
-          const count = 14 + Math.floor(Math.random() * 8);
-          for (let i = 0; i < count; i++) {
-            const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-            const spd = 48 + Math.random() * 115;
-            const roll = Math.random();
-            const tone = (accentHeavy && roll < 0.65) || roll < 0.36 ? 'blue' : (roll < 0.72 ? 'ink' : 'slate');
-            this.particles.push({
-              x, y,
-              vx: Math.cos(a) * spd,
-              vy: Math.sin(a) * spd - 18,
-              age: 0,
-              dur: 0.72 + Math.random() * 0.42,
-              tone
-            });
-          }
-          if (this.particles.length > 220) this.particles.splice(0, this.particles.length - 220);
+        spawn(x, y, forceBlue) {
+          if (!this.enabled || REDUCED) return;
+          const blue = forceBlue || Math.random() < 0.28;
+          const rays = 6 + Math.floor(Math.random() * 3);
+          const baseAngle = Math.random() * Math.PI * 2;
+          const maxR = 16 + Math.random() * 18;
+          this.bursts.push({
+            x, y, blue, rays, baseAngle, maxR,
+            age: 0,
+            dur: 0.65 + Math.random() * 0.28
+          });
+          if (this.bursts.length > 10) this.bursts.shift();
+          scheduler.sync();
+        },
+        spawnAmbient() {
+          const pad = 40;
+          // Bias spawns toward outer margins so headline stays ultra-clean
+          const rightSide = Math.random() < 0.68;
+          const x = rightSide
+            ? this.w * (0.58 + Math.random() * 0.36)
+            : pad + Math.random() * (this.w * 0.26);
+          const y = pad + Math.random() * Math.max(80, this.h - 140);
+          this.spawn(x, y, false);
+        },
+        clear() {
+          sparkCtx.clearRect(0, 0, this.w, this.h);
+          this.bursts.length = 0;
         },
         step(dt) {
-          hCtx.clearRect(0, 0, this.w, this.h);
-          const ink = isInk();
-          const step = 48;
-
-          // Blueprint hairline grid with subtle cursor illumination
-          hCtx.lineWidth = 1;
-          for (let x = 0; x <= this.w; x += step) {
-            const dist = Math.abs(x - this.mx);
-            const boost = dist < 160 ? (1 - dist / 160) * 0.14 : 0;
-            hCtx.strokeStyle = ink
-              ? `rgba(255,255,255,${(0.032 + boost).toFixed(3)})`
-              : `rgba(9,9,11,${(0.032 + boost).toFixed(3)})`;
-            hCtx.beginPath(); hCtx.moveTo(x + 0.5, 0); hCtx.lineTo(x + 0.5, this.h); hCtx.stroke();
+          this.nextSpawn -= dt;
+          if (this.nextSpawn <= 0) {
+            this.spawnAmbient();
+            this.nextSpawn = 1.9 + Math.random() * 1.5;
           }
-          for (let y = 0; y <= this.h; y += step) {
-            const dist = Math.abs(y - this.my);
-            const boost = dist < 160 ? (1 - dist / 160) * 0.14 : 0;
-            hCtx.strokeStyle = ink
-              ? `rgba(255,255,255,${(0.032 + boost).toFixed(3)})`
-              : `rgba(9,9,11,${(0.032 + boost).toFixed(3)})`;
-            hCtx.beginPath(); hCtx.moveTo(0, y + 0.5); hCtx.lineTo(this.w, y + 0.5); hCtx.stroke();
-          }
+          sparkCtx.clearRect(0, 0, this.w, this.h);
+          sparkCtx.lineWidth = 1;
 
-          if (!this.sparksOn) return;
+          for (let i = this.bursts.length - 1; i >= 0; i--) {
+            const b = this.bursts[i];
+            b.age += dt;
+            const p = b.age / b.dur;
+            if (p >= 1) { this.bursts.splice(i, 1); continue; }
 
-          this.nextBurst -= dt;
-          if (this.nextBurst <= 0) {
-            const bx = this.w * (0.55 + Math.random() * 0.38);
-            const by = 60 + Math.random() * Math.max(90, this.h * 0.42);
-            this.burst(bx, by, false);
-            this.nextBurst = 2.4 + Math.random() * 1.8;
-          }
+            const alpha = Math.sin(p * Math.PI) * (b.blue ? 0.55 : 0.24);
+            const r0 = b.maxR * easeIn(p) * 0.72;
+            const r1 = b.maxR * easeOut(p);
 
-          hCtx.lineWidth = 1.2;
-          for (let i = this.particles.length - 1; i >= 0; i--) {
-            const p = this.particles[i];
-            p.age += dt;
-            if (p.age >= p.dur) { this.particles.splice(i, 1); continue; }
-            const px = p.x, py = p.y;
-            p.vx *= 0.965;
-            p.vy = p.vy * 0.965 + 110 * dt;
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            const alpha = (1 - p.age / p.dur) * (p.tone === 'blue' ? 0.85 : 0.42);
-            hCtx.strokeStyle = p.tone === 'blue'
+            sparkCtx.strokeStyle = b.blue
               ? `rgba(0, 82, 255, ${alpha.toFixed(3)})`
-              : p.tone === 'slate'
-                ? `rgba(148, 163, 184, ${alpha.toFixed(3)})`
-                : ink
-                  ? `rgba(248, 250, 252, ${alpha.toFixed(3)})`
-                  : `rgba(9, 9, 11, ${alpha.toFixed(3)})`;
-            hCtx.beginPath();
-            hCtx.moveTo(px, py);
-            hCtx.lineTo(p.x, p.y);
-            hCtx.stroke();
+              : `rgba(10, 10, 10, ${alpha.toFixed(3)})`;
+
+            sparkCtx.beginPath();
+            for (let k = 0; k < b.rays; k++) {
+              const a = b.baseAngle + (k / b.rays) * Math.PI * 2;
+              const cos = Math.cos(a), sin = Math.sin(a);
+              sparkCtx.moveTo(b.x + cos * r0, b.y + sin * r0);
+              sparkCtx.lineTo(b.x + cos * r1, b.y + sin * r1);
+            }
+            sparkCtx.stroke();
           }
         }
       };
 
-      heroEl.addEventListener('mousemove', (e) => {
-        const r = heroEl.getBoundingClientRect();
-        heroFX.mx = e.clientX - r.left;
-        heroFX.my = e.clientY - r.top;
-        cursorHud.textContent = `X: ${String(Math.round(heroFX.mx)).padStart(4, '0')} · Y: ${String(Math.round(heroFX.my)).padStart(4, '0')} · /dev/kvm: READY`;
-      });
-      heroEl.addEventListener('mouseleave', () => { heroFX.mx = -999; heroFX.my = -999; });
-      heroEl.addEventListener('click', (e) => {
-        if (e.target.closest('a, button')) return;
-        const r = heroEl.getBoundingClientRect();
-        heroFX.burst(e.clientX - r.left, e.clientY - r.top, true);
-        sfx.click();
+      sparksBtn.setAttribute('aria-pressed', String(sparks.enabled));
+      sparksBtn.textContent = sparks.enabled ? 'Sparks: On' : 'Sparks: Off';
+      sparksBtn.addEventListener('click', () => {
+        sparks.enabled = !sparks.enabled;
+        sparksBtn.setAttribute('aria-pressed', String(sparks.enabled));
+        sparksBtn.textContent = sparks.enabled ? 'Sparks: On' : 'Sparks: Off';
+        if (!sparks.enabled) sparks.clear();
+        scheduler.sync();
       });
 
-      // Magnetic CTAs
-      if (!REDUCED) {
-        document.querySelectorAll('.magnetic').forEach((btn) => {
-          btn.addEventListener('mousemove', (e) => {
-            const r = btn.getBoundingClientRect();
-            const dx = ((e.clientX - r.left) / r.width - 0.5) * 10;
-            const dy = ((e.clientY - r.top) / r.height - 0.5) * 8;
-            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-          });
-          btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
-        });
-      }
+      heroEl.addEventListener('click', (e) => {
+        if (!sparks.enabled || REDUCED || e.target.closest('a, button')) return;
+        const now = performance.now();
+        if (now - sparks.lastClick < 160) return;
+        sparks.lastClick = now;
+        const rect = heroEl.getBoundingClientRect();
+        sparks.spawn(e.clientX - rect.left, e.clientY - rect.top, true);
+      });
 
       /* ================================================================
-         4. SYSTEM 3: 2.5D ISOMETRIC HYPERVISOR + SIMULATOR ENGINE
+         3. UNIFIED ARCHITECTURAL SIMULATOR (SVG + CANVAS HYBRID)
          ================================================================ */
-      const isoStage = document.getElementById('isoStage');
-      const isoCanvas = document.getElementById('isoCanvas');
-      const iCtx = isoCanvas.getContext('2d');
-      const vmStateBadge = document.getElementById('vmStateBadge');
-      const isoModeLabel = document.getElementById('isoModeLabel');
-      const metaRam = document.getElementById('metaRam');
-      const metaPoints = document.getElementById('metaPoints');
-      const metaDrops = document.getElementById('metaDrops');
+      const STAGE_W = 900;
+      const STAGE_H = 260;
+      const simWrap = document.getElementById('sim-stage-wrap');
+      const simSvg = document.getElementById('sim-svg');
+      const simCanvas = document.getElementById('sim-canvas');
+      const simCtx = simCanvas.getContext('2d');
+      const telDot = document.getElementById('telemetry-dot');
+      const telText = document.getElementById('telemetry-text');
 
-      const simState = {
-        vm: 'AWAKE',          // AWAKE | HIBERNATED | CRASHED
-        ramTarget: 1,         // 1 = 512 MiB, 0 = 0 MB
-        ramLevel: 1,
-        splitTarget: 0,       // 0 = single stack, 1 = 3 parallel universes
-        splitLevel: 0,
-        healWinner: false,
-        shuntFlash: 0,
-        lockPulse: 0,
-        points: 4,
-        drops: 0,
-        autopilot: true,
-        tiles: Array.from({ length: 64 }, (_, i) => (i % 5 === 0 ? 1 : 0.35)),
-        packets: [],
-        traps: [],
-        waterfall: [],
-        scope: [82, 86, 79, 84, 82.75, 91, 80, 83, 82.75, 78, 85, 82.75]
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const svgEl = (tag, attrs, text) => {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+        if (text != null) el.textContent = text;
+        return el;
       };
 
-      const iso = {
-        w: 0, h: 0,
-        tiltX: 0, tiltY: 0,
-        t: 0,
+      const setTelemetry = (msg, tone) => {
+        telText.textContent = msg;
+        telDot.className = tone === 'blue' ? 'dot dot-blue' : tone === 'red' ? 'dot dot-red' : 'dot';
+      };
+
+      const sim = {
+        tab: 'wake',
+        scale: 1,
+        ox: 0,
+        oy: 0,
+        w: STAGE_W,
+        h: STAGE_H,
+        beams: [],
+        timers: [],
+        wakeState: 'awake',     // 'awake' | 'hibernated' | 'busy'
+        healState: 'nominal',   // 'nominal' | 'crashed' | 'busy' | 'promoted'
+        trapSeq: 0,
         resize() {
-          const r = isoStage.getBoundingClientRect();
+          const rect = simWrap.getBoundingClientRect();
           const dpr = DPR();
-          this.w = r.width; this.h = r.height;
-          isoCanvas.width = Math.max(1, Math.round(r.width * dpr));
-          isoCanvas.height = Math.max(1, Math.round(r.height * dpr));
-          iCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this.w = rect.width;
+          this.h = rect.height;
+          simCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+          simCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+          simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this.scale = Math.min(rect.width / STAGE_W, rect.height / STAGE_H);
+          this.ox = (rect.width - STAGE_W * this.scale) / 2;
+          this.oy = (rect.height - STAGE_H * this.scale) / 2;
         },
-        proj(cx, cy, x, y, z) {
-          const sx = (x - y) * 0.866;
-          const sy = (x + y) * 0.45 - z;
-          return { x: cx + sx + this.tiltX * (z * 0.03), y: cy + sy + this.tiltY * (z * 0.03) };
+        clearTimers() {
+          for (const id of this.timers) clearTimeout(id);
+          this.timers.length = 0;
         },
-        drawDiamond(cx, cy, size, z, stroke, fill, dashed) {
-          const pts = [
-            this.proj(cx, cy, -size, -size, z),
-            this.proj(cx, cy,  size, -size, z),
-            this.proj(cx, cy,  size,  size, z),
-            this.proj(cx, cy, -size,  size, z)
-          ];
-          iCtx.save();
-          if (dashed) iCtx.setLineDash([4, 4]);
-          iCtx.beginPath();
-          pts.forEach((p, idx) => idx ? iCtx.lineTo(p.x, p.y) : iCtx.moveTo(p.x, p.y));
-          iCtx.closePath();
-          if (fill) { iCtx.fillStyle = fill; iCtx.fill(); }
-          iCtx.strokeStyle = stroke;
-          iCtx.lineWidth = 1.1;
-          iCtx.stroke();
-          iCtx.restore();
-          return pts;
+        after(ms, fn) {
+          if (REDUCED) { fn(); return; }
+          const id = setTimeout(fn, ms);
+          this.timers.push(id);
+        },
+        addBeam(p0, p1, opts = {}) {
+          if (REDUCED) return;
+          this.beams.push({
+            p0, p1,
+            ctrl: opts.ctrl || null,
+            color: opts.color || '#0052FF',
+            dur: opts.dur || 0.36,
+            delay: opts.delay || 0,
+            age: 0,
+            tail: opts.tail || 0.22,
+            width: opts.width || 1.75
+          });
+          scheduler.sync();
+        },
+        evalPt(b, t) {
+          if (!b.ctrl) {
+            return {
+              x: b.p0.x + (b.p1.x - b.p0.x) * t,
+              y: b.p0.y + (b.p1.y - b.p0.y) * t
+            };
+          }
+          const u = 1 - t;
+          return {
+            x: u * u * b.p0.x + 2 * u * t * b.ctrl.x + t * t * b.p1.x,
+            y: u * u * b.p0.y + 2 * u * t * b.ctrl.y + t * t * b.p1.y
+          };
         },
         step(dt) {
-          this.t += dt;
-          simState.ramLevel += (simState.ramTarget - simState.ramLevel) * Math.min(1, dt * 6);
-          simState.splitLevel += (simState.splitTarget - simState.splitLevel) * Math.min(1, dt * 5);
-          simState.shuntFlash = Math.max(0, simState.shuntFlash - dt * 1.4);
-          simState.lockPulse = Math.max(0, simState.lockPulse - dt * 1.8);
+          simCtx.clearRect(0, 0, this.w, this.h);
+          const px = (x) => this.ox + x * this.scale;
+          const py = (y) => this.oy + y * this.scale;
 
-          iCtx.clearRect(0, 0, this.w, this.h);
-          const ink = isInk();
-          const lineC = ink ? 'rgba(228,228,231,0.22)' : 'rgba(24,24,27,0.20)';
-          const strongC = ink ? '#E4E4E7' : '#09090B';
-          const fillSurf = ink ? 'rgba(12,13,18,0.88)' : 'rgba(255,255,255,0.90)';
-          const blue = ink ? '#2563EB' : '#0052FF';
+          for (let i = this.beams.length - 1; i >= 0; i--) {
+            const b = this.beams[i];
+            if (b.delay > 0) { b.delay -= dt; continue; }
+            b.age += dt;
+            const t = b.age / b.dur;
+            if (t >= 1 + b.tail) { this.beams.splice(i, 1); continue; }
 
-          const baseCx = this.w * (0.5 - simState.splitLevel * 0.24);
-          const baseCy = this.h * 0.62;
-          const sz = Math.min(this.w * 0.19, 108);
+            const head = Math.min(1, easeOut(Math.min(1, t)));
+            const tail = Math.max(0, easeOut(Math.max(0, t - b.tail)));
+            const steps = b.ctrl ? 14 : 2;
 
-          // Layer 4 (Bottom): /dev/kvm + Point Ring Buffer
-          this.drawDiamond(baseCx, baseCy, sz, 0, lineC, fillSurf, false);
-          iCtx.font = '500 10px "JetBrains Mono", monospace';
-          iCtx.fillStyle = ink ? '#94A3B8' : '#52525B';
-          const p4 = this.proj(baseCx, baseCy, sz + 14, 0, 0);
-          iCtx.fillText('/dev/kvm + POINT RING', p4.x, p4.y + 3);
+            simCtx.strokeStyle = b.color;
+            simCtx.lineWidth = b.width;
+            simCtx.lineCap = 'round';
+            simCtx.beginPath();
+            for (let s = 0; s <= steps; s++) {
+              const pt = this.evalPt(b, tail + (head - tail) * (s / steps));
+              const cx = px(pt.x), cy = py(pt.y);
+              if (s === 0) simCtx.moveTo(cx, cy);
+              else simCtx.lineTo(cx, cy);
+            }
+            simCtx.stroke();
 
-          // Layer 3: 64-Block CoW RAM Matrix (flattens to dashed wireframe when hibernated)
-          const ramZ = 18 + simState.ramLevel * 46;
-          const isHib = simState.ramLevel < 0.08;
-          this.drawDiamond(baseCx, baseCy, sz, ramZ, isHib ? lineC : strongC, isHib ? null : fillSurf, isHib);
-          const cellStep = (sz * 1.72) / 8;
-          if (!isHib) {
-            for (let r = 0; r < 8; r++) {
-              for (let c = 0; c < 8; c++) {
-                const idx = r * 8 + c;
-                const val = simState.tiles[idx];
-                const tx = -sz * 0.86 + c * cellStep + cellStep * 0.5;
-                const ty = -sz * 0.86 + r * cellStep + cellStep * 0.5;
-                const pt = this.proj(baseCx, baseCy, tx, ty, ramZ + 1);
-                const activeBlue = val > 0.75;
-                iCtx.fillStyle = activeBlue
-                  ? blue
-                  : (ink ? `rgba(148,163,184,${(0.24 * simState.ramLevel).toFixed(2)})`
-                         : `rgba(9,9,11,${(0.14 * simState.ramLevel).toFixed(2)})`);
-                iCtx.fillRect(pt.x - 3, pt.y - 2, 6, 3.5);
-              }
+            // Crisp leading packet dot
+            if (t <= 1) {
+              const hp = this.evalPt(b, head);
+              simCtx.fillStyle = b.color;
+              simCtx.beginPath();
+              simCtx.arc(px(hp.x), py(hp.y), 2.6, 0, Math.PI * 2);
+              simCtx.fill();
             }
           }
-          const p3 = this.proj(baseCx, baseCy, sz + 14, 0, ramZ);
-          iCtx.fillStyle = isHib ? (ink ? '#64748B' : '#A1A1AA') : strongC;
-          iCtx.fillText(isHib ? 'CoW RAM (0 MB WIREFRAME)' : '64-BLOCK CoW RAM (512 MiB)', p3.x, p3.y + 3);
+        },
+        drawNode(id, x, y, w, h, title, sub, cls) {
+          const g = svgEl('g', { id: `node-${id}` });
+          g.appendChild(svgEl('rect', { x, y, width: w, height: h, rx: 4, class: `svg-box ${cls || ''}` }));
+          g.appendChild(svgEl('text', { x: x + w / 2, y: y + h / 2 - 4, 'text-anchor': 'middle', class: 'svg-title' }, title));
+          g.appendChild(svgEl('text', { x: x + w / 2, y: y + h / 2 + 15, 'text-anchor': 'middle', class: 'svg-sub', id: `sub-${id}` }, sub));
+          return g;
+        },
+        renderStage(tab) {
+          simSvg.textContent = '';
+          this.beams.length = 0;
+          simCtx.clearRect(0, 0, this.w, this.h);
 
-          // Layer 2: eBPF Network Plane
-          const ebpfZ = 114;
-          const ebpfStroke = simState.shuntFlash > 0.05 ? '#DC2626' : lineC;
-          this.drawDiamond(baseCx, baseCy, sz, ebpfZ, ebpfStroke, fillSurf, false);
-          const p2 = this.proj(baseCx, baseCy, sz + 14, 0, ebpfZ);
-          iCtx.fillStyle = simState.shuntFlash > 0.05 ? '#DC2626' : (ink ? '#94A3B8' : '#52525B');
-          iCtx.fillText(simState.shuntFlash > 0.05 ? 'eBPF SHUNT (egress=False)' : 'eBPF NET (rift-prod)', p2.x, p2.y + 3);
-
-          // Layer 1 (Top): Rift L7 Async Gateway + Single-Flight Barrier Ring
-          const topZ = 164;
-          const topStroke = simState.vm === 'CRASHED' ? '#DC2626' : (simState.lockPulse > 0.05 ? blue : strongC);
-          this.drawDiamond(baseCx, baseCy, sz, topZ, topStroke, fillSurf, false);
-          const centerTop = this.proj(baseCx, baseCy, 0, 0, topZ);
-          iCtx.beginPath();
-          iCtx.ellipse(centerTop.x, centerTop.y, 26 + simState.lockPulse * 14, 13 + simState.lockPulse * 7, 0, 0, Math.PI * 2);
-          iCtx.strokeStyle = simState.vm === 'CRASHED' ? '#DC2626' : blue;
-          iCtx.lineWidth = 1.4;
-          iCtx.stroke();
-          const p1 = this.proj(baseCx, baseCy, sz + 14, 0, topZ);
-          iCtx.fillStyle = strongC;
-          iCtx.fillText('RIFT L7 + asyncio.Lock', p1.x, p1.y + 3);
-
-          // Incoming / internal packet particles
-          for (let i = simState.packets.length - 1; i >= 0; i--) {
-            const pk = simState.packets[i];
-            pk.age += dt;
-            const prog = pk.age / pk.dur;
-            if (prog >= 1) { simState.packets.splice(i, 1); continue; }
-            const z = pk.z0 + (pk.z1 - pk.z0) * prog;
-            const pt = this.proj(baseCx, baseCy, pk.x * (1 - prog), pk.y * (1 - prog), z);
-            iCtx.fillStyle = pk.color;
-            iCtx.beginPath();
-            iCtx.arc(pt.x, pt.y, 2.7, 0, Math.PI * 2);
-            iCtx.fill();
+          if (tab === 'wake') {
+            simSvg.appendChild(svgEl('line', { x1: 230, y1: 130, x2: 345, y2: 130, class: 'svg-edge' }));
+            simSvg.appendChild(svgEl('line', { x1: 555, y1: 130, x2: 670, y2: 130, class: 'svg-edge' }));
+            simSvg.appendChild(this.drawNode('clients', 40, 88, 190, 84, 'Clients', '20x concurrent HTTP'));
+            simSvg.appendChild(this.drawNode('lock', 345, 88, 210, 84, 'Rift Single-Flight Lock', 'coalesces N -> 1 wake'));
+            simSvg.appendChild(this.drawNode('vm', 670, 88, 190, 84, 'Prod VM (worker-0)', this.wakeState === 'hibernated' ? '0 MB hibernated' : '512 MiB active'));
+          } else if (tab === 'heal') {
+            simSvg.appendChild(svgEl('line', { x1: 210, y1: 72, x2: 370, y2: 72, class: 'svg-edge' }));
+            simSvg.appendChild(svgEl('line', { x1: 530, y1: 72, x2: 690, y2: 72, class: 'svg-edge' }));
+            simSvg.appendChild(svgEl('path', { d: 'M 450 100 L 220 170 M 450 100 L 450 170 M 450 100 L 680 170', class: 'svg-edge dashed' }));
+            simSvg.appendChild(this.drawNode('t30', 50, 44, 160, 56, 't-30s', 'nominal state'));
+            simSvg.appendChild(this.drawNode('t15', 370, 44, 160, 56, 'Point t-15s', 'machine.capture'));
+            simSvg.appendChild(this.drawNode('crash', 690, 44, 160, 56, 'Prod Worker', '200 OK'));
+            simSvg.appendChild(this.drawNode('fixa', 140, 170, 160, 56, 'fix_a.py', 'egress=False · eBPF'));
+            simSvg.appendChild(this.drawNode('fixb', 370, 170, 160, 56, 'fix_b.py', 'egress=False · eBPF'));
+            simSvg.appendChild(this.drawNode('fixc', 600, 170, 160, 56, 'fix_c.py', 'egress=False · eBPF'));
+          } else {
+            simSvg.appendChild(svgEl('line', { x1: 185, y1: 130, x2: 245, y2: 130, class: 'svg-edge' }));
+            simSvg.appendChild(svgEl('line', { x1: 410, y1: 130, x2: 470, y2: 130, class: 'svg-edge' }));
+            simSvg.appendChild(svgEl('line', { x1: 655, y1: 130, x2: 715, y2: 130, class: 'svg-edge' }));
+            simSvg.appendChild(this.drawNode('attacker', 30, 92, 155, 76, 'Attacker', 'L7 probe'));
+            simSvg.appendChild(this.drawNode('detector', 245, 92, 165, 76, 'Rift Detector', 'SQLi / traversal'));
+            simSvg.appendChild(this.drawNode('clone', 470, 92, 185, 76, 'CoW Clone', 'egress=False · trap'));
+            simSvg.appendChild(this.drawNode('frozen', 715, 92, 155, 76, 'Frozen State', '0 MB forensic'));
           }
-
-          // Dynamic 3-Universe Parallel Split (Time-Travel Heal)
-          if (simState.splitLevel > 0.02) {
-            const labels = ['fix_a.py', 'fix_b.py', 'fix_c.py'];
-            const miniSz = sz * 0.44;
-            const startX = baseCx + sz * 1.38;
-            labels.forEach((lbl, idx) => {
-              const ux = startX + idx * (miniSz * 2.15) * simState.splitLevel;
-              const uy = baseCy - 18 + (idx - 1) * 44 * simState.splitLevel;
-              const win = idx === 1 && simState.healWinner;
-              const col = win ? '#059669' : (idx !== 1 && simState.healWinner ? lineC : blue);
-              this.drawDiamond(ux, uy, miniSz, 24, col, fillSurf, false);
-              this.drawDiamond(ux, uy, miniSz, 52, col, fillSurf, false);
-              iCtx.fillStyle = col;
-              iCtx.fillText(win ? `${lbl} PASS` : lbl, ux - 28, uy + 42);
-            });
+        },
+        setBoxState(id, cls, subText) {
+          const rect = simSvg.querySelector(`#node-${id} rect`);
+          if (rect) rect.setAttribute('class', `svg-box ${cls || ''}`);
+          if (subText != null) {
+            const sub = simSvg.querySelector(`#sub-${id}`);
+            if (sub) sub.textContent = subText;
           }
         }
       };
 
-      isoStage.addEventListener('mousemove', (e) => {
-        const r = isoStage.getBoundingClientRect();
-        iso.tiltX = ((e.clientX - r.left) / r.width - 0.5) * 18;
-        iso.tiltY = ((e.clientY - r.top) / r.height - 0.5) * 14;
-      });
-      isoStage.addEventListener('mouseleave', () => { iso.tiltX = 0; iso.tiltY = 0; });
-
-      /* ================================================================
-         5. WATERFALL, OSCILLOSCOPE, FORENSICS & INSPECTOR DRAWER
-         ================================================================ */
-      const wfList = document.getElementById('waterfallList');
-      const wfCount = document.getElementById('wfCount');
-      const scopeLine = document.getElementById('scopeLine');
-      const scopeDot = document.getElementById('scopeDot');
-      const scopeP50 = document.getElementById('scopeP50');
-      const forensicsList = document.getElementById('forensicsList');
-      const drawerModal = document.getElementById('drawerModal');
-      const drawerTitle = document.getElementById('drawerTitle');
-      const drawerBody = document.getElementById('drawerBody');
-
-      const updateScope = (ms) => {
-        simState.scope.push(ms);
-        if (simState.scope.length > 26) simState.scope.shift();
-        const maxMs = 360;
-        const pts = simState.scope.map((v, idx) => {
-          const x = (idx / Math.max(1, simState.scope.length - 1)) * 410 + 4;
-          const y = 78 - Math.min(1, v / maxMs) * 70;
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        });
-        scopeLine.setAttribute('points', pts.join(' '));
-        const last = pts[pts.length - 1].split(',');
-        scopeDot.setAttribute('cx', last[0]);
-        scopeDot.setAttribute('cy', last[1]);
-        const sorted = [...simState.scope].sort((a, b) => a - b);
-        scopeP50.textContent = `${sorted[Math.floor(sorted.length / 2)].toFixed(2)} ms`;
-      };
-
-      const openDrawer = (rec) => {
-        drawerTitle.textContent = `INSPECT // ${rec.method} ${rec.path}`;
-        drawerBody.textContent = '';
-
-        const makeKv = (title, pairs) => {
-          const sec = document.createElement('div');
-          sec.className = 'drawer-block';
-          const h = document.createElement('h4'); h.textContent = title;
-          const tbl = document.createElement('table'); tbl.className = 'kv-table';
-          pairs.forEach(([k, v]) => {
-            const tr = document.createElement('tr');
-            const td1 = document.createElement('td'); td1.className = 'kv-k'; td1.textContent = k;
-            const td2 = document.createElement('td'); td2.textContent = v;
-            tr.append(td1, td2); tbl.appendChild(tr);
-          });
-          sec.append(h, tbl);
-          return sec;
-        };
-
-        drawerBody.appendChild(makeKv('HTTP Telemetry Headers', [
-          ['Status', rec.status],
-          ['Latency', `${rec.ms.toFixed(2)} ms`],
-          ['X-Rift-Wake-Ms', rec.wakeMs || '0.00 (warm)'],
-          ['X-Rift-Single-Flight-Waiters', String(rec.waiters || 0)],
-          ['X-Rift-Point-ID', rec.pointId || 'pt_worker0_t15s'],
-          ['X-Rift-Quarantine-Clone', rec.trapId || 'none']
-        ]));
-
-        if (rec.kind === 'exploit') {
-          drawerBody.appendChild(makeKv('eBPF Isolation & Signature Match', [
-            ['Matched Pattern', rec.pattern],
-            ['Network Policy', 'egress=False (eBPF TC drop)'],
-            ['eBPF Packets Dropped', `${simState.drops} outbound SYNs blocked`],
-            ['Clone Footprint', '0 MB (frozen forensic snapshot)']
-          ]));
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'btn btn-primary btn-xs';
-          b.textContent = `Wake Forensic Clone (${rec.trapId})`;
-          b.addEventListener('click', () => { drawerModal.hidden = true; runCommand(`rift forensics wake ${rec.trapId}`); });
-          drawerBody.appendChild(b);
-        }
-
-        if (rec.kind === 'crash') {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'btn btn-primary btn-xs';
-          b.textContent = 'Run Counterfactual Heal (--apply)';
-          b.addEventListener('click', () => { drawerModal.hidden = true; runCommand('rift heal --apply'); });
-          drawerBody.appendChild(b);
-        }
-
-        drawerModal.hidden = false;
-        sfx.click();
-      };
-
-      const pushWaterfall = (rec) => {
-        simState.waterfall.unshift(rec);
-        if (simState.waterfall.length > 24) simState.waterfall.pop();
-        wfCount.textContent = `${simState.waterfall.length} req`;
-        updateScope(rec.ms);
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'wf-row';
-        const barPct = Math.min(100, (rec.ms / 320) * 100).toFixed(1);
-        const tone = rec.kind === 'crash' || rec.kind === 'exploit' ? 'danger' : (rec.kind === 'wake' ? 'blue' : 'pass');
-        const dotCls = tone === 'danger' ? 'dot dot-danger' : (tone === 'blue' ? 'dot dot-blue' : 'dot dot-pass');
-
-        btn.innerHTML = `
-          <span style="color:var(--muted)">${rec.ts}</span>
-          <span>${rec.method}</span>
-          <span class="wf-path">${rec.path}</span>
-          <span class="wf-bar-wrap"><span class="wf-bar ${tone}" style="display:block;width:${barPct}%"></span></span>
-          <span class="wf-status"><span class="${dotCls}"></span>${rec.status}</span>
-        `;
-        btn.addEventListener('click', () => openDrawer(rec));
-        wfList.prepend(btn);
-        while (wfList.children.length > 14) wfList.lastChild.remove();
-      };
-
-      const renderForensics = () => {
-        forensicsList.textContent = '';
-        if (!simState.traps.length) {
-          forensicsList.innerHTML = '<div class="mono" style="font-size:11.5px; color:var(--muted);">No quarantined exploit clones yet. Run <strong>rift attack sqli</strong>.</div>';
-          return;
-        }
-        simState.traps.forEach((tr) => {
-          const row = document.createElement('div');
-          row.className = 'trap-row';
-          const left = document.createElement('span');
-          left.textContent = `${tr.id} · ${tr.sig} · ${tr.awake ? 'AWAKE (egress=False)' : 'FROZEN 0 MB'}`;
-          const btn = document.createElement('button');
-          btn.type = 'button'; btn.className = 'dock-btn';
-          btn.textContent = tr.awake ? 'Freeze 0 MB' : 'Wake (82.75 ms)';
-          btn.addEventListener('click', () => {
-            if (!tr.awake) runCommand(`rift forensics wake ${tr.id}`);
-            else { tr.awake = false; renderForensics(); cliPrint(`[forensics] ${tr.id} re-frozen to 0 MB.`, 'muted'); }
-          });
-          row.append(left, btn);
-          forensicsList.appendChild(row);
-        });
-      };
-
-      /* ================================================================
-         6. INTERACTIVE RIFT CLI + SIMULATION ACTIONS
-         ================================================================ */
-      const cliOut = document.getElementById('cliOutput');
-      const cliForm = document.getElementById('cliForm');
-      const cliInput = document.getElementById('cliInput');
-      const cliHistory = [];
-      let histIdx = -1;
-
-      const COMMANDS = [
-        'help', 'rift status', 'rift hibernate', 'rift burst 20', 'rift burst 50',
-        'rift crash', 'rift heal --apply', 'rift attack sqli', 'rift attack traversal',
-        'rift attack cmd', 'rift forensics wake trap-01', 'rift bench', 'clear'
-      ];
-
-      const nowStr = () => new Date().toTimeString().slice(0, 8);
-
-      const cliPrint = (text, cls) => {
-        const p = document.createElement('p');
-        p.className = `cli-line ${cls || ''}`;
-        p.textContent = text;
-        cliOut.appendChild(p);
-        cliOut.scrollTop = cliOut.scrollHeight;
-      };
-
-      const updateVmMeta = () => {
-        const ramTxt = simState.vm === 'HIBERNATED' ? '0 MB' : '512 MiB';
-        vmStateBadge.textContent = `worker-0 · ${simState.vm} · ${ramTxt}`;
-        metaRam.textContent = ramTxt;
-        metaPoints.textContent = String(simState.points);
-        metaDrops.textContent = String(simState.drops);
-      };
-
-      const spawnIsoPackets = (n, color, z0, z1) => {
-        for (let i = 0; i < Math.min(n, 26); i++) {
-          simState.packets.push({
-            x: (Math.random() - 0.5) * 140,
-            y: (Math.random() - 0.5) * 140,
-            z0, z1, age: -i * 0.015, dur: 0.42, color
-          });
-        }
-      };
-
-      const runCommand = (raw, fromAuto) => {
-        const cmd = raw.trim();
-        if (!cmd) return;
-        if (!fromAuto) {
-          simState.autopilot = false;
-          autopilotBtn.classList.remove('on');
-          autopilotBtn.setAttribute('aria-pressed', 'false');
-          autopilotBtn.textContent = 'AUTO-PILOT: OFF';
-          cliHistory.unshift(cmd);
-          histIdx = -1;
-        }
-        cliPrint(`reqox@worker-0:~$ ${cmd}`, 'muted');
-        const parts = cmd.split(/\s+/);
-
-        if (cmd === 'clear') { cliOut.textContent = ''; return; }
-        if (cmd === 'help') {
-          cliPrint('Commands: rift status | rift hibernate | rift burst [N] | rift crash | rift heal [--apply] | rift attack [sqli|traversal|cmd] | rift forensics wake <id> | rift bench | clear', 'accent');
-          return;
-        }
-        if (cmd === 'rift status') {
-          cliPrint(`worker-0 | state=${simState.vm} | ram=${simState.vm === 'HIBERNATED' ? '0 MB' : '512 MiB'} | points=${simState.points} | ebpf_drops=${simState.drops} | saved=$0.000085`, 'pass');
-          return;
-        }
-        if (cmd === 'rift hibernate') {
-          simState.vm = 'HIBERNATED';
-          simState.ramTarget = 0;
-          simState.splitTarget = 0;
-          isoModeLabel.textContent = 'HIBERNATED (0 MB)';
-          updateVmMeta();
-          sfx.click();
-          cliPrint('[kvm] machine.hibernate(worker-0) -> 0 MB RAM / 0% CPU in 218.43 ms p50', 'muted');
-          return;
-        }
-        if (parts[0] === 'rift' && parts[1] === 'burst') {
-          const n = Math.max(1, Math.min(100, parseInt(parts[2] || '20', 10) || 20));
-          const wasSleeping = simState.vm === 'HIBERNATED';
-          simState.vm = 'AWAKE';
-          simState.ramTarget = 1;
-          simState.splitTarget = 0;
-          simState.lockPulse = 1;
-          simState.tiles = simState.tiles.map(() => (Math.random() < 0.34 ? 1 : 0.35));
-          isoModeLabel.textContent = `SINGLE-FLIGHT (${n} -> 1)`;
-          spawnIsoPackets(n, '#0052FF', 220, 64);
-          updateVmMeta();
-          sfx.wake();
-          if (heroFX.sparksOn) heroFX.burst(heroFX.w * 0.72, 120, true);
-          cliPrint(`[single-flight] ${n} concurrent requests coalesced (${n - 1} waiters) -> 1 machine.wake() in 82.75 ms`, 'accent');
-          pushWaterfall({
-            ts: nowStr(), method: 'GET', path: `/api/infer?burst=${n}`,
-            ms: wasSleeping ? 82.75 : 14.20, status: '200 OK', kind: 'wake',
-            wakeMs: wasSleeping ? '82.75' : '0.00', waiters: n - 1, pointId: 'pt_worker0_t15s'
-          });
-          return;
-        }
-        if (cmd === 'rift crash') {
-          simState.vm = 'CRASHED';
-          simState.ramTarget = 1;
-          simState.splitTarget = 0;
-          isoModeLabel.textContent = 'HTTP 500 FAULT LOCKED';
-          spawnIsoPackets(8, '#DC2626', 210, 120);
-          updateVmMeta();
-          sfx.alert();
-          cliPrint('[fault] GET /checkout?promo=CRASH -> HTTP 500 | locked pre-crash Point pt_t15s', 'danger');
-          pushWaterfall({
-            ts: nowStr(), method: 'POST', path: '/checkout?promo=CRASH',
-            ms: 194.10, status: '500 ERR', kind: 'crash',
-            wakeMs: '0.00', waiters: 0, pointId: 'pt_worker0_t15s'
-          });
-          return;
-        }
-        if (parts[0] === 'rift' && parts[1] === 'heal') {
-          const apply = parts.includes('--apply');
-          simState.splitTarget = 1;
-          simState.healWinner = false;
-          isoModeLabel.textContent = '3x PARALLEL CoW UNIVERSES';
-          cliPrint('[heal] Rewinding to Point t-15s -> forking 3x CoW clones (egress=False) in 176.03 ms...', 'accent');
-          setTimeout(() => {
-            simState.healWinner = true;
-            sfx.chord();
-            if (heroFX.sparksOn) heroFX.burst(heroFX.w * 0.65, 110, true);
-            cliPrint('[heal] fix_a.py=FAIL | fix_b.py=200 OK (WINNER) | fix_c.py=FAIL', 'pass');
-            if (apply) {
-              simState.vm = 'AWAKE';
-              simState.points += 1;
-              updateVmMeta();
-              cliPrint('[heal] Hot-promoted fix_b.py to worker-0 without cold restart.', 'pass');
-              pushWaterfall({
-                ts: nowStr(), method: 'PATCH', path: '/heal/promote/fix_b.py',
-                ms: 176.03, status: '200 OK', kind: 'pass',
-                wakeMs: '0.00', waiters: 0, pointId: `pt_worker0_heal_${simState.points}`
-              });
-              setTimeout(() => { simState.splitTarget = 0; isoModeLabel.textContent = 'HEALED // PROD HEALTHY'; }, 1900);
-            }
-          }, 720);
-          return;
-        }
-        if (parts[0] === 'rift' && parts[1] === 'attack') {
-          const mode = parts[2] || 'sqli';
-          const sigs = {
-            sqli: { path: "/api/users?id=1' OR '1'='1 --", pat: "(?i)(union\\s+select|'\\s+or\\s+'1'='1)" },
-            traversal: { path: '/static/../../../../etc/passwd', pat: '(\\.\\./){2,}|/etc/passwd' },
-            cmd: { path: '/api/ping?host=127.0.0.1;cat+/etc/shadow', pat: '(;|\\|\\||&&)\\s*(cat|sh|curl|wget)' }
-          };
-          const chosen = sigs[mode] || sigs.sqli;
-          const trapId = `trap-${String(simState.traps.length + 1).padStart(2, '0')}`;
-          simState.shuntFlash = 1;
-          simState.drops += 14;
-          simState.traps.unshift({ id: trapId, sig: mode.toUpperCase(), awake: false });
-          if (simState.traps.length > 4) simState.traps.pop();
-          isoModeLabel.textContent = `QUARANTINE SHUNT (${trapId})`;
-          spawnIsoPackets(10, '#DC2626', 210, 114);
-          updateVmMeta();
-          renderForensics();
-          sfx.alert();
-          cliPrint(`[quarantine] ${mode.toUpperCase()} detected -> silently shunted to ${trapId} (egress=False) -> frozen 0 MB`, 'danger');
-          pushWaterfall({
-            ts: nowStr(), method: 'GET', path: chosen.path,
-            ms: 176.03, status: 'SHUNT', kind: 'exploit',
-            pattern: chosen.pat, trapId, pointId: 'pt_forensic_freeze'
-          });
-          return;
-        }
-        if (parts[0] === 'rift' && parts[1] === 'forensics' && parts[2] === 'wake') {
-          const id = parts[3] || (simState.traps[0] && simState.traps[0].id) || 'trap-01';
-          const found = simState.traps.find((t) => t.id === id);
-          if (found) found.awake = true;
-          renderForensics();
-          sfx.wake();
-          cliPrint(`[forensics] Woke ${id} offline in isolated eBPF sandbox (egress=False) in 82.75 ms.`, 'accent');
-          return;
-        }
-        if (cmd === 'rift bench') {
-          cliPrint('LIVE /dev/kvm BENCHMARKS (worker-0 · 2 vCPU · 512 MiB)', 'accent');
-          cliPrint('machine.wake             p50  82.75 ms | p95 305.80 ms | max 464.96 ms');
-          cliPrint('machine.capture (Point)  p50 155.45 ms | p95 307.81 ms | max 359.99 ms');
-          cliPrint('CoW Fork + egress=False  p50 176.03 ms | p95 264.44 ms | max 298.24 ms');
-          cliPrint('machine.hibernate        p50 218.43 ms | p95 544.22 ms | max 714.36 ms');
-          return;
-        }
-        cliPrint(`Unknown command: '${cmd}'. Type 'help' to list supported Rift CLI commands.`, 'danger');
-      };
-
-      cliForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        runCommand(cliInput.value, false);
-        cliInput.value = '';
-      });
-
-      cliInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Tab') {
-          e.preventDefault();
-          const v = cliInput.value.trim().toLowerCase();
-          const match = COMMANDS.find((c) => c.startsWith(v));
-          if (match) cliInput.value = match;
-        } else if (e.key === 'ArrowUp' && cliHistory.length) {
-          e.preventDefault();
-          histIdx = Math.min(cliHistory.length - 1, histIdx + 1);
-          cliInput.value = cliHistory[histIdx];
-        } else if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          histIdx = Math.max(-1, histIdx - 1);
-          cliInput.value = histIdx === -1 ? '' : cliHistory[histIdx];
-        }
-      });
-
-      document.querySelectorAll('.cli-chip').forEach((c) => {
-        c.addEventListener('click', () => runCommand(c.dataset.cmd, false));
-      });
-      document.getElementById('actHibernate').addEventListener('click', () => runCommand('rift hibernate', false));
-      document.getElementById('actBurst').addEventListener('click', () => runCommand('rift burst 20', false));
-      document.getElementById('actCrash').addEventListener('click', () => runCommand('rift crash', false));
-      document.getElementById('actHeal').addEventListener('click', () => runCommand('rift heal --apply', false));
-      document.getElementById('actAttack').addEventListener('click', () => runCommand('rift attack sqli', false));
-
-      const autopilotBtn = document.getElementById('autopilotBtn');
-      autopilotBtn.addEventListener('click', () => {
-        simState.autopilot = !simState.autopilot;
-        autopilotBtn.classList.toggle('on', simState.autopilot);
-        autopilotBtn.setAttribute('aria-pressed', String(simState.autopilot));
-        autopilotBtn.textContent = simState.autopilot ? 'AUTO-PILOT: ON' : 'AUTO-PILOT: OFF';
-        sfx.click();
-      });
-
-      const autoSeq = ['rift hibernate', 'rift burst 20', 'rift crash', 'rift heal --apply', 'rift attack sqli'];
-      let autoIdx = 0;
-      setInterval(() => {
-        if (!simState.autopilot || !scheduler.isoVis || document.hidden) return;
-        runCommand(autoSeq[autoIdx % autoSeq.length], true);
-        autoIdx += 1;
-      }, 4200);
-
-      /* ================================================================
-         7. SYSTEM 4: APPLE-STYLE SCROLLYTELLING ("ANATOMY OF 82.75 MS")
-         ================================================================ */
-      const SCROLL_DATA = [
-        {
-          ms: '0.00 ms', label: 'STATE // HIBERNATED', prim: 'virtax.Machine',
-          code: 'await client.machine.hibernate("worker-0")\n# Host RSS: 0 MB · CPU: 0% · Heap frozen in Point',
-          svg: '<rect x="20" y="34" width="120" height="52" rx="6" fill="none" stroke="var(--line-strong)" stroke-dasharray="4 4"/><text x="80" y="64" text-anchor="middle" fill="var(--ink-2)" font-family="JetBrains Mono" font-size="11">0 MB IDLE</text><line x1="140" y1="60" x2="320" y2="60" stroke="var(--line)" stroke-dasharray="3 3"/><rect x="320" y="34" width="120" height="52" rx="6" fill="none" stroke="var(--line)"/><text x="380" y="64" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono" font-size="11">POINT STORE</text>'
-        },
-        {
-          ms: '0.40 ms', label: 'BARRIER // SINGLE-FLIGHT', prim: 'asyncio.Lock + Future',
-          code: 'async with self._wake_lock:\n    if not self._inflight_wake:\n        self._inflight_wake = asyncio.create_task(wake())\nawait asyncio.shield(self._inflight_wake)  # 19 waiters parked',
-          svg: '<line x1="20" y1="26" x2="170" y2="60" stroke="var(--accent)" stroke-width="1.5"/><line x1="20" y1="60" x2="170" y2="60" stroke="var(--accent)" stroke-width="1.5"/><line x1="20" y1="94" x2="170" y2="60" stroke="var(--accent)" stroke-width="1.5"/><rect x="170" y="30" width="130" height="60" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.6"/><text x="235" y="64" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono" font-size="11">20 -&gt; 1 LOCK</text><line x1="300" y1="60" x2="430" y2="60" stroke="var(--accent)" stroke-width="2"/>'
-        },
-        {
-          ms: '82.75 ms', label: 'KVM // LIVE WAKE', prim: 'machine.wake()',
-          code: 't0 = time.perf_counter()\nawait client.machine.wake("worker-0")\n# Verified live /dev/kvm p50: 82.75 ms (zero cold boot)',
-          svg: '<rect x="20" y="32" width="140" height="56" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.6"/><text x="90" y="64" text-anchor="middle" fill="var(--accent)" font-family="JetBrains Mono" font-size="11">machine.wake()</text><line x1="160" y1="60" x2="290" y2="60" stroke="var(--accent)" stroke-width="2"/><rect x="290" y="32" width="150" height="56" rx="6" fill="none" stroke="var(--line-strong)" stroke-width="1.5"/><text x="365" y="64" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono" font-size="11">512 MiB LIVE</text>'
-        },
-        {
-          ms: '155.45 ms', label: 'CHECKPOINT // ROLLING POINT', prim: 'machine.capture()',
-          code: 'point = await client.machine.capture(\n    machine_id="worker-0", label="rolling-t15s"\n)\n# Paired with 60s deterministic HTTP request ring buffer',
-          svg: '<circle cx="80" cy="60" r="10" fill="none" stroke="var(--line-strong)"/><line x1="90" y1="60" x2="220" y2="60" stroke="var(--line-strong)"/><circle cx="230" cy="60" r="12" fill="var(--accent)"/><line x1="242" y1="60" x2="370" y2="60" stroke="var(--line)"/><circle cx="380" cy="60" r="10" fill="none" stroke="var(--line)"/><text x="230" y="96" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono" font-size="11">Point t-15s (155.45 ms)</text>'
-        },
-        {
-          ms: '176.03 ms', label: 'SANDBOX // CoW FORK + eBPF', prim: 'egress=False',
-          code: 'async with AsyncExitStack() as stack:\n    net = await stack.enter_async_context(isolated_net(egress=False))\n    clone = await client.machine.fork(point_id, network=net.id)\n# Guaranteed zero-leak teardown on pass or fail',
-          svg: '<rect x="20" y="36" width="110" height="48" rx="6" fill="none" stroke="var(--line-strong)"/><text x="75" y="64" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono" font-size="11">Point t-15s</text><path d="M130 60 L260 24 M130 60 L260 60 M130 60 L260 96" stroke="var(--accent)" stroke-width="1.4" fill="none"/><rect x="260" y="8" width="170" height="28" rx="4" fill="none" stroke="var(--line)"/><text x="345" y="26" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono" font-size="10">fix_a.py (egress=False)</text><rect x="260" y="46" width="170" height="28" rx="4" fill="none" stroke="var(--pass)" stroke-width="1.6"/><text x="345" y="64" text-anchor="middle" fill="var(--pass)" font-family="JetBrains Mono" font-size="10">fix_b.py PASS</text><rect x="260" y="84" width="170" height="28" rx="4" fill="none" stroke="var(--line)"/><text x="345" y="102" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono" font-size="10">fix_c.py (egress=False)</text>'
-        }
-      ];
-
-      const scrollyCards = [...document.querySelectorAll('.step-card')];
-      const scrollyMs = document.getElementById('scrollyMs');
-      const scrollyLabel = document.getElementById('scrollyLabel');
-      const scrollyPrim = document.getElementById('scrollyPrim');
-      const scrollySvg = document.getElementById('scrollySvg');
-      const scrollyCode = document.getElementById('scrollyCode');
-
-      const setScrolly = (idx) => {
-        const d = SCROLL_DATA[idx] || SCROLL_DATA[0];
-        scrollyCards.forEach((c, i) => c.classList.toggle('active', i === idx));
-        scrollyMs.textContent = d.ms;
-        scrollyLabel.textContent = d.label;
-        scrollyPrim.textContent = d.prim;
-        scrollySvg.innerHTML = d.svg;
-        scrollyCode.textContent = d.code;
-      };
-      setScrolly(0);
-
-      const scrollyIO = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setScrolly(Number(e.target.dataset.step));
-        });
-      }, { rootMargin: '-32% 0px -45% 0px', threshold: 0.05 });
-      scrollyCards.forEach((c) => scrollyIO.observe(c));
-
-      /* ================================================================
-         8. SYSTEM 5: 4 VIRTAX PRIMITIVES + LIVE /dev/kvm BENCHMARK LAB
-         ================================================================ */
-      const PRIMS = {
-        machine: {
-          title: 'Machine Lifecycle & Single-Flight Wake',
-          desc: 'Hibernates idle workers to 0 MB host RAM and coalesces concurrent traffic bursts behind an asyncio.Lock + Future barrier so N requests trigger exactly one machine.wake().',
-          guarantee: 'Failure guarantee: asyncio.shield() prevents a cancelled leader client from aborting the wake for remaining waiters.',
-          code: 'await virtax.machine.hibernate("worker-0")\n# 20x burst arrives -> 1 wake call\nawait virtax.machine.wake("worker-0")  # 82.75 ms p50'
-        },
-        point: {
-          title: 'Rolling Point Snapshots & Request Ring',
-          desc: 'Captures live memory and disk state into Virtax Points (155.45 ms p50) synchronized with a 60-second L7 HTTP ring buffer for exact pre-crash time travel.',
-          guarantee: 'Failure guarantee: Atomic ring rotation guarantees a clean pre-fault Point even during sudden HTTP 500 spikes.',
-          code: 'pt = await virtax.machine.capture(\n    machine_id="worker-0",\n    label=f"rift-ring-{seq}"\n)'
-        },
-        disk: {
-          title: 'Copy-on-Write Disk Forking',
-          desc: 'Spawns disposable parallel counterfactual sandboxes and exploit honeypot clones in 176.03 ms without duplicating the underlying rootfs or corrupting production state.',
-          guarantee: 'Failure guarantee: Production CoW blocks remain strictly isolated; discarded heal branches free immediately.',
-          code: 'clone = await virtax.machine.fork(\n    from_point=pt.id,\n    disk_mode="cow"\n)'
-        },
-        network: {
-          title: 'eBPF Network Isolation (egress=False)',
-          desc: 'Every counterfactual heal candidate and shunted exploit clone executes inside a dedicated Virtax eBPF network with egress=False—zero outbound exfiltration or side effects.',
-          guarantee: 'Failure guarantee: AsyncExitStack tears down both ephemeral clone and eBPF network deterministically on every exit path.',
-          code: 'net = await virtax.network.create(\n    name=f"rift-trap-{id}",\n    egress=False\n)'
-        }
-      };
-
-      const primDetail = document.getElementById('primDetail');
-      const renderPrim = (key) => {
-        const p = PRIMS[key];
-        document.querySelectorAll('.prim-card').forEach((c) => c.classList.toggle('active', c.dataset.prim === key));
-        primDetail.innerHTML = `
-          <div>
-            <h3>${p.title}</h3>
-            <p>${p.desc}</p>
-            <div class="mono" style="font-size:11.5px; color:var(--ink);">${p.guarantee}</div>
-          </div>
-          <pre class="code-box">${p.code}</pre>
-        `;
-      };
-      document.querySelectorAll('.prim-card').forEach((c) => {
-        c.addEventListener('click', () => { renderPrim(c.dataset.prim); sfx.click(); });
-      });
-      renderPrim('machine');
-
-      const BENCH = [
-        { name: 'machine.wake', p50: 82.75, p95: 305.80, max: 464.96, wake: true },
-        { name: 'machine.capture (Point)', p50: 155.45, p95: 307.81, max: 359.99, wake: false },
-        { name: 'CoW Fork + egress=False Net', p50: 176.03, p95: 264.44, max: 298.24, wake: false },
-        { name: 'machine.hibernate', p50: 218.43, p95: 544.22, max: 714.36, wake: false }
-      ];
-
-      const benchList = document.getElementById('benchList');
-      const renderBench = (mode) => {
-        benchList.classList.toggle('overlay', mode === 'all');
-        benchList.innerHTML = BENCH.map((b) => {
-          const val = mode === 'p95' ? b.p95 : (mode === 'max' ? b.max : b.p50);
-          const pct = Math.min(100, (val / 750) * 100).toFixed(2);
-          const p95Pct = ((b.p95 / 750) * 100).toFixed(2);
-          const maxPct = ((b.max / 750) * 100).toFixed(2);
-          const label = mode === 'all' ? `${b.p50} / ${b.max} ms` : `${val.toFixed(2)} ms`;
-          return `
-            <div class="bench-row">
-              <span class="mono" style="font-size:12.5px; font-weight:500;">${b.name}</span>
-              <div class="bench-track">
-                <div class="bench-fill ${b.wake ? 'wake' : ''}" style="width:${pct}%"></div>
-                <div class="bench-overlay-p95" style="left:${p95Pct}%" title="p95 ${b.p95} ms"></div>
-                <div class="bench-overlay-max" style="left:${maxPct}%" title="max ${b.max} ms"></div>
-              </div>
-              <span class="mono" style="text-align:right; font-size:12.5px; font-weight:600;">${label}</span>
-            </div>
-          `;
-        }).join('');
-      };
-      document.querySelectorAll('.seg-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          document.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x === b));
-          renderBench(b.dataset.pct);
-          sfx.click();
-        });
-      });
-      renderBench('p50');
-
-      /* ================================================================
-         9. SYSTEM 6: SCALE-TO-ZERO ROI SIMULATOR
-         ================================================================ */
-      const slFleet = document.getElementById('slFleet');
-      const slIdle = document.getElementById('slIdle');
-      const slRam = document.getElementById('slRam');
-      const roiSvg = document.getElementById('roiSvg');
-
-      const updateRoi = () => {
-        const vms = Number(slFleet.value);
-        const idle = Number(slIdle.value);
-        const ramMb = Number(slRam.value);
-        document.getElementById('valFleet').textContent = `${vms} VMs`;
-        document.getElementById('valIdle').textContent = `${idle}% idle`;
-        document.getElementById('valRam').textContent = `${ramMb} MiB`;
-
-        const totalGb = (vms * ramMb) / 1024;
-        const alwaysGbHrs = totalGb * 730;
-        const riftGbHrs = alwaysGbHrs * (1 - idle / 100);
-        const savedGbHrs = alwaysGbHrs - riftGbHrs;
-        const idleZeroed = totalGb * (idle / 100);
-
-        document.getElementById('roiPct').textContent = `${idle.toFixed(1)}%`;
-        document.getElementById('roiGbHrs').textContent = Math.round(savedGbHrs).toLocaleString();
-        document.getElementById('roiIdleRam').textContent = `${idleZeroed.toFixed(1)} GB`;
-
-        const riftTopY = 190 - (1 - idle / 100) * 160;
-        roiSvg.innerHTML = `
-          <line x1="20" y1="190" x2="500" y2="190" stroke="var(--line)" stroke-width="1"/>
-          <line x1="20" y1="30" x2="500" y2="30" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1"/>
-          <polygon points="20,190 500,30 500,190" fill="var(--line)" opacity="0.55"/>
-          <line x1="20" y1="190" x2="500" y2="30" stroke="var(--muted)" stroke-width="1.5"/>
-          <polygon points="20,190 500,${riftTopY.toFixed(1)} 500,190" fill="var(--accent)" opacity="0.18"/>
-          <line x1="20" y1="190" x2="500" y2="${riftTopY.toFixed(1)}" stroke="var(--accent)" stroke-width="2.2"/>
-          <text x="496" y="22" text-anchor="end" fill="var(--muted)" font-family="JetBrains Mono" font-size="10.5">Always-On: ${Math.round(alwaysGbHrs).toLocaleString()} GB-h</text>
-          <text x="496" y="${Math.max(44, riftTopY - 8).toFixed(1)}" text-anchor="end" fill="var(--accent)" font-family="JetBrains Mono" font-size="10.5">Rift: ${Math.round(riftGbHrs).toLocaleString()} GB-h</text>
-        `;
-      };
-      [slFleet, slIdle, slRam].forEach((el) => el.addEventListener('input', updateRoi));
-      updateRoi();
-
-      /* ================================================================
-         10. SYSTEM 7: QUICK START TABS + COPY
-         ================================================================ */
-      const QS_CMDS = {
-        mock: 'git clone https://github.com/GaneshEiGo/rift.git && cd rift\npip install -e .\nrift --mock up',
-        kvm: 'git clone https://github.com/GaneshEiGo/rift.git && cd rift\npip install -e .\nVIRTAX_BACKEND=kvm rift up --worker worker-0',
-        bench: 'python3 scripts/benchmark.py --iterations 25 --net rift-prod',
-        pytest: 'pytest -v tests/  # 100% single-flight, Point, CoW & eBPF invariants'
-      };
-      const qsCode = document.getElementById('qsCode');
-      const qsCopyBtn = document.getElementById('qsCopyBtn');
-      const setQs = (k) => {
-        document.querySelectorAll('.qs-tab').forEach((t) => t.classList.toggle('active', t.dataset.qs === k));
-        qsCode.textContent = QS_CMDS[k];
-      };
-      document.querySelectorAll('.qs-tab').forEach((t) => t.addEventListener('click', () => { setQs(t.dataset.qs); sfx.click(); }));
-      setQs('mock');
-
-      const copyText = async (txt, btn) => {
-        try { await navigator.clipboard.writeText(txt); }
-        catch {
-          const ta = document.createElement('textarea');
-          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-        }
-        const orig = btn.textContent;
-        btn.textContent = 'Copied';
-        sfx.click();
-        setTimeout(() => { btn.textContent = orig; }, 1500);
-      };
-      qsCopyBtn.addEventListener('click', () => copyText(qsCode.textContent, qsCopyBtn));
-
-      /* ================================================================
-         11. DOCK CONTROLS, CMD+K PALETTE & DRAWER EVENTS
-         ================================================================ */
-      const themeBtn = document.getElementById('themeBtn');
-      const toggleTheme = () => {
-        const next = isInk() ? 'paper' : 'ink';
-        document.documentElement.setAttribute('data-theme', next);
-        themeBtn.textContent = next === 'ink' ? 'PAPER' : 'INK';
-        sfx.click();
-      };
-      themeBtn.addEventListener('click', toggleTheme);
-
-      const sfxBtn = document.getElementById('sfxBtn');
-      const toggleSfx = () => {
-        sfx.enabled = !sfx.enabled;
-        sfxBtn.classList.toggle('on', sfx.enabled);
-        sfxBtn.setAttribute('aria-pressed', String(sfx.enabled));
-        sfxBtn.textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
-        if (sfx.enabled) sfx.click();
-      };
-      sfxBtn.addEventListener('click', toggleSfx);
-
-      const sparksBtn = document.getElementById('sparksBtn');
-      sparksBtn.addEventListener('click', () => {
-        heroFX.sparksOn = !heroFX.sparksOn;
-        sparksBtn.classList.toggle('on', heroFX.sparksOn);
-        sparksBtn.setAttribute('aria-pressed', String(heroFX.sparksOn));
-        sparksBtn.textContent = heroFX.sparksOn ? 'SPARKS: ON' : 'SPARKS: OFF';
-        if (!heroFX.sparksOn) heroFX.particles.length = 0;
-        sfx.click();
-      });
-
-      const cmdModal = document.getElementById('cmdModal');
-      const cmdSearch = document.getElementById('cmdSearch');
-      const cmdList = document.getElementById('cmdList');
-      let cmdIdx = 0;
-
-      const PALETTE_ACTIONS = [
-        { label: 'Trigger 20x Single-Flight Burst', kbd: 'rift burst 20', run: () => { location.hash = '#hypervisor'; runCommand('rift burst 20', false); } },
-        { label: 'Hibernate VM to 0 MB', kbd: 'rift hibernate', run: () => { location.hash = '#hypervisor'; runCommand('rift hibernate', false); } },
-        { label: 'Inject HTTP 500 Crash', kbd: 'rift crash', run: () => { location.hash = '#hypervisor'; runCommand('rift crash', false); } },
-        { label: 'Run 3x Parallel Time-Travel Heal', kbd: 'rift heal --apply', run: () => { location.hash = '#hypervisor'; runCommand('rift heal --apply', false); } },
-        { label: 'Simulate SQLi Exploit Shunt', kbd: 'rift attack sqli', run: () => { location.hash = '#hypervisor'; runCommand('rift attack sqli', false); } },
-        { label: 'Toggle Paper / Ink Theme', kbd: 'theme', run: toggleTheme },
-        { label: 'Toggle Web Audio SFX', kbd: 'audio', run: toggleSfx },
-        { label: 'Jump to Live /dev/kvm Benchmarks', kbd: '#benchmarks', run: () => { location.hash = '#benchmarks'; } },
-        { label: 'Copy Quick-Start Command', kbd: 'copy', run: () => copyText(qsCode.textContent, qsCopyBtn) }
-      ];
-
-      const renderPalette = () => {
-        const q = cmdSearch.value.trim().toLowerCase();
-        const filtered = PALETTE_ACTIONS.filter((a) => a.label.toLowerCase().includes(q) || a.kbd.toLowerCase().includes(q));
-        cmdIdx = Math.min(cmdIdx, Math.max(0, filtered.length - 1));
-        cmdList.textContent = '';
-        filtered.forEach((a, i) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `palette-item ${i === cmdIdx ? 'selected' : ''}`;
-          b.innerHTML = `<span>${a.label}</span><kbd>${a.kbd}</kbd>`;
-          b.addEventListener('click', () => { cmdModal.hidden = true; a.run(); });
-          cmdList.appendChild(b);
-        });
-        cmdList._filtered = filtered;
-      };
-
-      const openPalette = () => {
-        cmdModal.hidden = false;
-        cmdSearch.value = '';
-        cmdIdx = 0;
-        renderPalette();
-        cmdSearch.focus();
-        sfx.click();
-      };
-
-      document.getElementById('cmdBtn').addEventListener('click', openPalette);
-      document.getElementById('heroCmdBtn').addEventListener('click', openPalette);
-      cmdSearch.addEventListener('input', () => { cmdIdx = 0; renderPalette(); });
-      cmdSearch.addEventListener('keydown', (e) => {
-        const list = cmdList._filtered || [];
-        if (e.key === 'ArrowDown' && list.length) { e.preventDefault(); cmdIdx = (cmdIdx + 1) % list.length; renderPalette(); }
-        if (e.key === 'ArrowUp' && list.length) { e.preventDefault(); cmdIdx = (cmdIdx - 1 + list.length) % list.length; renderPalette(); }
-        if (e.key === 'Enter' && list[cmdIdx]) { e.preventDefault(); cmdModal.hidden = true; list[cmdIdx].run(); }
-      });
-      cmdModal.addEventListener('click', (e) => { if (e.target === cmdModal) cmdModal.hidden = true; });
-      drawerModal.addEventListener('click', (e) => { if (e.target === drawerModal) drawerModal.hidden = true; });
-      document.getElementById('drawerClose').addEventListener('click', () => { drawerModal.hidden = true; });
-
-      document.addEventListener('keydown', (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          if (cmdModal.hidden) openPalette(); else cmdModal.hidden = true;
-        } else if (e.key === 'Escape') {
-          cmdModal.hidden = true;
-          drawerModal.hidden = true;
-        }
-      });
-
-      /* ================================================================
-         12. BOOT, COUNT-UP TICKER & VIEWPORT OBSERVERS
-         ================================================================ */
-      if (!REDUCED) {
-        document.querySelectorAll('[data-count]').forEach((el) => {
-          const target = Number(el.dataset.count);
-          const suf = el.dataset.suffix || '';
-          const start = performance.now();
-          const anim = (now) => {
-            const p = Math.min(1, (now - start) / 900);
-            const val = target * (1 - Math.pow(1 - p, 3));
-            el.textContent = `${val.toFixed(2)}${suf}`;
-            if (p < 1) requestAnimationFrame(anim);
-          };
-          requestAnimationFrame(anim);
-        });
+      /* ---- 32-Cell CoW RAM Bar ---- */
+      const ramGrid = document.getElementById('ram-grid');
+      const ramReadout = document.getElementById('ram-readout');
+      const ramCells = [];
+      for (let i = 0; i < 32; i++) {
+        const cell = document.createElement('span');
+        cell.className = 'ram-cell filled';
+        ramGrid.appendChild(cell);
+        ramCells.push(cell);
       }
 
-      const visIO = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.target === heroEl) scheduler.heroVis = e.isIntersecting;
-          if (e.target === isoStage) scheduler.isoVis = e.isIntersecting;
+      const animateRam = (fill) => {
+        if (REDUCED) {
+          ramCells.forEach((c) => { c.className = fill ? 'ram-cell filled' : 'ram-cell'; });
+          ramReadout.textContent = fill ? '512 MiB / 512 MiB' : '0 MB / 512 MiB';
+          return;
+        }
+        ramCells.forEach((c, idx) => {
+          const order = fill ? idx : (31 - idx);
+          sim.after(order * 12, () => {
+            c.className = fill ? 'ram-cell pulse' : 'ram-cell';
+            if (fill) sim.after(120, () => { c.className = 'ram-cell filled'; });
+          });
         });
+        sim.after(390, () => {
+          ramReadout.textContent = fill ? '512 MiB / 512 MiB' : '0 MB / 512 MiB';
+        });
+      };
+
+      /* ---- Tab 1 Actions: Scale-to-Zero & Single-Flight Wake ---- */
+      const btnHibernate = document.getElementById('btn-hibernate');
+      const btnBurst = document.getElementById('btn-burst');
+      const wakeHint = document.getElementById('wake-hint');
+
+      btnHibernate.addEventListener('click', () => {
+        if (sim.wakeState !== 'awake') return;
+        sim.wakeState = 'busy';
+        btnHibernate.disabled = true;
+        sim.addBeam({ x: 670, y: 130 }, { x: 555, y: 130 }, { color: '#0A0A0A', dur: 0.4 });
+        animateRam(false);
+        sim.setBoxState('vm', 'dim', '0 MB hibernated');
+        setTelemetry('machine.hibernate() -> worker-0 frozen at 0 MB (p50 218.43 ms)', 'neutral');
+        sim.after(420, () => {
+          sim.wakeState = 'hibernated';
+          wakeHint.textContent = 'worker-0 · 0 MB idle RAM';
+        });
+      });
+
+      btnBurst.addEventListener('click', () => {
+        if (sim.wakeState === 'busy') return;
+        const wasHibernated = sim.wakeState === 'hibernated';
+        sim.wakeState = 'busy';
+        btnHibernate.disabled = true;
+        btnBurst.disabled = true;
+
+        // 20 concurrent incoming packet beams fanned into single-flight lock
+        for (let i = 0; i < 20; i++) {
+          const yOff = 100 + (i / 19) * 60;
+          sim.addBeam(
+            { x: 230, y: yOff },
+            { x: 345, y: 130 },
+            { color: '#0052FF', dur: 0.28, delay: i * 0.014, width: 1.35 }
+          );
+        }
+        sim.setBoxState('lock', 'active', 'coalesced: 20 -> 1');
+
+        sim.after(340, () => {
+          sim.addBeam({ x: 555, y: 130 }, { x: 670, y: 130 }, { color: '#0052FF', dur: 0.30, width: 2.2 });
+          if (wasHibernated) animateRam(true);
+          sim.setBoxState('vm', 'active', '512 MiB · 82.75 ms');
+          setTelemetry('single-flight lock: 20 concurrent requests -> 1 machine.wake() (82.75 ms)', 'blue');
+        });
+
+        sim.after(760, () => {
+          sim.setBoxState('lock', '', 'coalesces N -> 1 wake');
+          sim.setBoxState('vm', '', '512 MiB active');
+          sim.wakeState = 'awake';
+          btnHibernate.disabled = false;
+          btnBurst.disabled = false;
+          wakeHint.textContent = 'worker-0 · 512 MiB active';
+        });
+      });
+
+      /* ---- Tab 2 Actions: Time-Travel Crash Heal ---- */
+      const btnCrash = document.getElementById('btn-crash');
+      const btnRewind = document.getElementById('btn-rewind');
+      const healHint = document.getElementById('heal-hint');
+
+      btnCrash.addEventListener('click', () => {
+        if (sim.healState === 'busy') return;
+        sim.healState = 'crashed';
+        sim.addBeam({ x: 210, y: 72 }, { x: 370, y: 72 }, { color: '#0A0A0A', dur: 0.22 });
+        sim.addBeam({ x: 530, y: 72 }, { x: 690, y: 72 }, { color: '#DC2626', dur: 0.26, delay: 0.16 });
+        sim.after(260, () => {
+          sim.setBoxState('crash', 'fault', '500 Crash · faulted');
+          sim.setBoxState('fixa', '', 'egress=False · eBPF');
+          sim.setBoxState('fixb', '', 'egress=False · eBPF');
+          sim.setBoxState('fixc', '', 'egress=False · eBPF');
+          healHint.textContent = '500 fault detected · ready to rewind';
+          setTelemetry('HTTP 500 detected -> holding traffic at Point t-15s', 'red');
+        });
+      });
+
+      btnRewind.addEventListener('click', () => {
+        if (sim.healState === 'busy') return;
+        sim.healState = 'busy';
+        btnCrash.disabled = true;
+        btnRewind.disabled = true;
+
+        // Rewind arc from Crash back to Point t-15s
+        sim.addBeam({ x: 770, y: 44 }, { x: 450, y: 44 }, { ctrl: { x: 610, y: 6 }, color: '#0052FF', dur: 0.42, width: 2 });
+        sim.setBoxState('t15', 'active', 'rewound to t-15s');
+
+        // 3x parallel isolated CoW forks
+        sim.after(420, () => {
+          sim.addBeam({ x: 450, y: 100 }, { x: 220, y: 170 }, { color: '#0052FF', dur: 0.36 });
+          sim.addBeam({ x: 450, y: 100 }, { x: 450, y: 170 }, { color: '#0052FF', dur: 0.36 });
+          sim.addBeam({ x: 450, y: 100 }, { x: 680, y: 170 }, { color: '#0052FF', dur: 0.36 });
+          setTelemetry('forked 3x CoW sandboxes (egress=False) in 176.03 ms', 'blue');
+        });
+
+        // fix_b.py passes; fix_a & fix_c dim
+        sim.after(880, () => {
+          sim.setBoxState('fixa', 'dim', 'exit 1 · discarded');
+          sim.setBoxState('fixb', 'active', '200 OK · winner');
+          sim.setBoxState('fixc', 'dim', 'exit 1 · discarded');
+          sim.addBeam({ x: 450, y: 170 }, { x: 770, y: 100 }, { ctrl: { x: 620, y: 150 }, color: '#0052FF', dur: 0.38, width: 2 });
+        });
+
+        sim.after(1280, () => {
+          sim.setBoxState('t15', '', 'machine.capture');
+          sim.setBoxState('crash', 'active', '200 OK · promoted');
+          healHint.textContent = 'fix_b.py hot-promoted · zero restart';
+          setTelemetry('fix_b.py verified & hot-promoted without cold restart (176.03 ms CoW fork)', 'blue');
+          sim.healState = 'promoted';
+          btnCrash.disabled = false;
+          btnRewind.disabled = false;
+        });
+      });
+
+      /* ---- Tab 3 Actions: Silent Exploit Quarantine ---- */
+      const btnExploit = document.getElementById('btn-exploit');
+      const forensicList = document.getElementById('forensic-list');
+      const PAYLOADS = [
+        { type: 'SQLi', path: "/api/users?id=1' OR '1'='1 --" },
+        { type: 'Traversal', path: '/static/../../../../etc/passwd' }
+      ];
+
+      btnExploit.addEventListener('click', () => {
+        const entry = PAYLOADS[sim.trapSeq % PAYLOADS.length];
+        sim.trapSeq += 1;
+        const seq = String(sim.trapSeq).padStart(2, '0');
+
+        sim.addBeam({ x: 185, y: 130 }, { x: 245, y: 130 }, { color: '#DC2626', dur: 0.24 });
+        sim.addBeam({ x: 410, y: 130 }, { x: 470, y: 130 }, { color: '#0052FF', dur: 0.28, delay: 0.22 });
+        sim.addBeam({ x: 655, y: 130 }, { x: 715, y: 130 }, { color: '#0A0A0A', dur: 0.28, delay: 0.48 });
+
+        sim.setBoxState('clone', 'active', 'egress=False · shunted');
+        sim.after(740, () => {
+          sim.setBoxState('clone', '', 'egress=False · trap');
+          sim.setBoxState('frozen', 'active', `0 MB · #${seq} captured`);
+          setTelemetry(`shunted #${seq} (${entry.type}) -> CoW clone (egress=False) -> frozen 0 MB`, 'red');
+
+          const row = document.createElement('div');
+          row.className = 'forensic-row';
+          const meta = document.createElement('span');
+          meta.className = 'forensic-meta';
+          const dot = document.createElement('span');
+          dot.className = 'dot dot-red';
+          const txt = document.createElement('span');
+          txt.textContent = `#${seq} ${entry.type} ${entry.path} · egress=False · frozen 0 MB`;
+          meta.append(dot, txt);
+
+          const wakeBtn = document.createElement('button');
+          wakeBtn.type = 'button';
+          wakeBtn.className = 'forensic-action';
+          wakeBtn.textContent = 'Wake Trap';
+          let awake = false;
+          wakeBtn.addEventListener('click', () => {
+            awake = !awake;
+            if (awake) {
+              sim.addBeam({ x: 715, y: 130 }, { x: 655, y: 130 }, { color: '#0052FF', dur: 0.3 });
+              dot.className = 'dot dot-blue';
+              txt.textContent = `#${seq} ${entry.type} · trap awake (egress=False · 82.75 ms)`;
+              wakeBtn.textContent = 'Re-freeze';
+              setTelemetry(`forensic trap #${seq} woken in isolated eBPF sandbox (82.75 ms)`, 'blue');
+            } else {
+              sim.addBeam({ x: 655, y: 130 }, { x: 715, y: 130 }, { color: '#0A0A0A', dur: 0.3 });
+              dot.className = 'dot dot-red';
+              txt.textContent = `#${seq} ${entry.type} ${entry.path} · egress=False · frozen 0 MB`;
+              wakeBtn.textContent = 'Wake Trap';
+              setTelemetry(`forensic trap #${seq} re-frozen to 0 MB`, 'neutral');
+            }
+          });
+
+          row.append(meta, wakeBtn);
+          forensicList.prepend(row);
+          while (forensicList.children.length > 4) forensicList.lastChild.remove();
+        });
+      });
+
+      /* ================================================================
+         4. SLIDING TAB CONTROLLER (ARIA + Keyboard Navigation)
+         ================================================================ */
+      const tablist = document.getElementById('sim-tablist');
+      const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+      const indicator = document.getElementById('tab-indicator');
+      const panels = {
+        wake: document.getElementById('panel-wake'),
+        heal: document.getElementById('panel-heal'),
+        trap: document.getElementById('panel-trap')
+      };
+
+      const positionIndicator = (activeTab) => {
+        indicator.style.width = `${activeTab.offsetWidth}px`;
+        indicator.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+      };
+
+      const selectTab = (nextTab, focusIt) => {
+        sim.clearTimers();
+        sim.tab = nextTab.dataset.tab;
+        tabs.forEach((t) => {
+          const on = t === nextTab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+        });
+        Object.entries(panels).forEach(([k, p]) => { p.hidden = k !== sim.tab; });
+        positionIndicator(nextTab);
+        sim.renderStage(sim.tab);
+
+        if (sim.tab === 'wake') {
+          setTelemetry('single-flight lock ready · worker-0 awake (512 MiB)', 'neutral');
+        } else if (sim.tab === 'heal') {
+          sim.healState = 'nominal';
+          setTelemetry('Point t-15s captured (155.45 ms) · trigger 500 or rewind directly', 'neutral');
+        } else {
+          setTelemetry('exploit detector armed · egress=False quarantine ready', 'neutral');
+        }
+        if (focusIt) nextTab.focus();
+      };
+
+      tabs.forEach((t, idx) => {
+        t.addEventListener('click', () => selectTab(t, false));
+        t.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); selectTab(tabs[(idx + 1) % tabs.length], true); }
+          if (e.key === 'ArrowLeft')  { e.preventDefault(); selectTab(tabs[(idx - 1 + tabs.length) % tabs.length], true); }
+          if (e.key === 'Home')       { e.preventDefault(); selectTab(tabs[0], true); }
+          if (e.key === 'End')        { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); }
+        });
+      });
+
+      /* ================================================================
+         5. COPY QUICK START COMMAND (With file:// Fallback)
+         ================================================================ */
+      const copyBtn = document.getElementById('copy-btn');
+      const qsCmd = document.getElementById('qs-cmd').textContent;
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(qsCmd);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = qsCmd;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+      });
+
+      /* ================================================================
+         6. BOOT, RESIZE & VIEWPORT INTERSECTION OBSERVERS
+         ================================================================ */
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.target === heroEl) scheduler.heroVisible = e.isIntersecting;
+          if (e.target === simWrap) scheduler.simVisible = e.isIntersecting;
+        }
         scheduler.sync();
       }, { threshold: 0.01 });
-      visIO.observe(heroEl);
-      visIO.observe(isoStage);
 
-      const ro = new ResizeObserver(() => { heroFX.resize(); iso.resize(); });
-      ro.observe(heroEl);
-      ro.observe(isoStage);
+      io.observe(heroEl);
+      io.observe(simWrap);
 
-      heroFX.resize();
-      iso.resize();
-      cliPrint('Rift KVM Control Plane v1.0 · /dev/kvm READY · type "help" or press Cmd+K', 'accent');
-      pushWaterfall({
-        ts: nowStr(), method: 'GET', path: '/healthz', ms: 82.75,
-        status: '200 OK', kind: 'wake', wakeMs: '82.75', waiters: 19, pointId: 'pt_worker0_t15s'
+      const ro = new ResizeObserver(() => {
+        sparks.resize();
+        sim.resize();
+        const active = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
+        positionIndicator(active);
       });
+      ro.observe(heroEl);
+      ro.observe(simWrap);
+      ro.observe(tablist);
+
+      sparks.resize();
+      sim.resize();
+      selectTab(tabs[0], false);
       scheduler.sync();
     })();
   </script>
